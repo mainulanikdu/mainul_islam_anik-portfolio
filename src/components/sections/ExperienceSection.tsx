@@ -91,7 +91,7 @@ export function ExperienceSection() {
       {/* Subtle Architectural Chapter Watermark */}
       <div
         aria-hidden="true"
-        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#EAE2D3]/[0.02] select-none lg:block"
+        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#F3DEC4]/[0.02] select-none lg:block"
       >
         05
       </div>
@@ -120,14 +120,14 @@ export function ExperienceSection() {
             </div>
 
             <h2 id="experience-heading" className="mt-4 flex flex-col gap-1">
-              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                 CAREER
               </span>
               <span className="flex flex-wrap items-baseline gap-x-4">
                 <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                   in
                 </span>
-                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   PROGRESS<span className="text-[#3B82F6]">.</span>
                 </span>
               </span>
@@ -196,7 +196,7 @@ export function ExperienceSection() {
                 </div>
 
                 {/* Company / Chapter Display Title */}
-                <h3 className="font-display mt-5 text-[clamp(2.4rem,4.8vw,3.9rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#EAE2D3]">
+                <h3 className="font-display mt-5 text-[clamp(2.4rem,4.8vw,3.9rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
                   {activeRole.company}
                 </h3>
 

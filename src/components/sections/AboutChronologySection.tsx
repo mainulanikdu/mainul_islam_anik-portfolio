@@ -135,7 +135,7 @@ export function AboutChronologySection() {
       {/* Subtle Architectural Watermark */}
       <div
         aria-hidden="true"
-        className="font-display pointer-events-none absolute top-28 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#EAE2D3]/[0.02] select-none lg:block"
+        className="font-display pointer-events-none absolute top-28 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#F3DEC4]/[0.02] select-none lg:block"
       >
         02
       </div>
@@ -164,7 +164,7 @@ export function AboutChronologySection() {
                   01 — A Chronology
                 </span>
                 <h3 className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
-                  <span className="font-display text-[clamp(2.35rem,4vw,3.35rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#EAE2D3]">
+                  <span className="font-display text-[clamp(2.35rem,4vw,3.35rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
                     THE PATH
                   </span>
                   <span className="font-editorial text-[clamp(1.9rem,3.1vw,2.65rem)] leading-[0.88] font-light italic text-[#93B4E8]">
@@ -218,7 +218,7 @@ export function AboutChronologySection() {
                         </span>
                       </div>
 
-                      <h4 className="font-display mt-2.5 text-[clamp(1.55rem,2.3vw,2.05rem)] leading-[0.98] font-extrabold tracking-[0.01em] text-[#EAE2D3]">
+                      <h4 className="font-display mt-2.5 text-[clamp(1.55rem,2.3vw,2.05rem)] leading-[0.98] font-extrabold tracking-[0.01em] text-[#F3DEC4]">
                         {edu.institution}
                       </h4>
 
@@ -269,14 +269,14 @@ export function AboutChronologySection() {
                 id="about-heading"
                 className="mt-4 flex flex-col gap-1 border-b border-[#1E293B] pb-7 will-change-transform"
               >
-                <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   BEYOND
                 </span>
                 <span className="flex flex-wrap items-baseline gap-x-4">
                   <span className="font-editorial text-[clamp(2.8rem,6.4vw,5.1rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     the
                   </span>
-                  <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                  <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     TITLE<span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
@@ -285,7 +285,7 @@ export function AboutChronologySection() {
 
             {/* Lead Editorial Statement */}
             <div data-about-reveal className="mt-7 space-y-5">
-              <p className="font-editorial text-[clamp(1.45rem,2.3vw,1.95rem)] leading-[1.35] text-[#EAE2D3]">
+              <p className="font-editorial text-[clamp(1.45rem,2.3vw,1.95rem)] leading-[1.35] text-[#F3DEC4]">
                 I&apos;m{" "}
                 <span className="italic text-[#60A5FA]">
                   {portfolioData.identity.fullName}

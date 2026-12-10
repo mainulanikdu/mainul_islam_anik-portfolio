@@ -187,8 +187,8 @@ export function Navbar() {
           >
             <span>Menu</span>
             <span aria-hidden="true" className="flex h-3 w-4 flex-col justify-between">
-              <span className="h-[1.5px] w-full bg-[#EAE2D3]" />
-              <span className="h-[1.5px] w-full bg-[#EAE2D3]" />
+              <span className="h-[1.5px] w-full bg-[#F3DEC4]" />
+              <span className="h-[1.5px] w-full bg-[#F3DEC4]" />
             </span>
           </button>
         </div>
@@ -280,7 +280,7 @@ export function Navbar() {
                         </span>
                         <span
                           className={`font-display text-[2.4rem] leading-none font-black tracking-[-0.01em] uppercase transition-colors group-hover:text-[#60A5FA] ${
-                            isActive ? "text-[#60A5FA]" : "text-[#EAE2D3]"
+                            isActive ? "text-[#60A5FA]" : "text-[#F3DEC4]"
                           }`}
                         >
                           {item.label}

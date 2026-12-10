@@ -20,7 +20,7 @@ function MarqueeSequence({ ariaHidden = false }: { ariaHidden?: boolean }) {
           key={`${ariaHidden ? "dup-" : ""}${discipline}`}
           className="flex shrink-0 items-center gap-8 sm:gap-11"
         >
-          <span className="font-display text-[clamp(2rem,4.4vw,3.65rem)] leading-none font-black tracking-[0.04em] whitespace-nowrap text-[#EAE2D3] transition-colors duration-300 hover:text-[#60A5FA]">
+          <span className="font-display text-[clamp(2rem,4.4vw,3.65rem)] leading-none font-black tracking-[0.04em] whitespace-nowrap text-[#F3DEC4] transition-colors duration-300 hover:text-[#60A5FA]">
             {discipline}
           </span>
           <span

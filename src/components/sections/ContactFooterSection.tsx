@@ -114,7 +114,7 @@ export function ContactFooterSection() {
       />
       <div
         aria-hidden="true"
-        className="font-display pointer-events-none absolute bottom-14 left-1/2 hidden -translate-x-1/2 text-[clamp(11rem,22vw,24rem)] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-[#EAE2D3]/[0.022] select-none lg:block"
+        className="font-display pointer-events-none absolute bottom-14 left-1/2 hidden -translate-x-1/2 text-[clamp(11rem,22vw,24rem)] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-[#F3DEC4]/[0.022] select-none lg:block"
       >
         CONNECT
       </div>
@@ -148,13 +148,13 @@ export function ContactFooterSection() {
 
               {/* Oversized Stacked Display + Italic Serif CTA Headline */}
               <h2 id="contact-heading" className="mt-7 flex flex-col gap-1">
-                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   {portfolioData.contact.headingLead}
                 </span>
                 <span className="font-editorial text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                   {portfolioData.contact.headingItalic}
                 </span>
-                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   {portfolioData.contact.headingEnd.replace(".", "")}
                   <span className="text-[#3B82F6]">.</span>
                 </span>
@@ -203,7 +203,7 @@ export function ContactFooterSection() {
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#1E293B] pb-5">
                 <h3 className="flex flex-wrap items-baseline gap-x-2.5">
-                  <span className="font-display text-[clamp(2.3rem,3.8vw,3.3rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#EAE2D3]">
+                  <span className="font-display text-[clamp(2.3rem,3.8vw,3.3rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
                     FIND ME
                   </span>
                   <span className="font-editorial text-[clamp(2rem,3.3vw,2.9rem)] leading-[0.88] font-light italic text-[#93B4E8]">

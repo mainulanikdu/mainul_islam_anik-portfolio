@@ -296,14 +296,14 @@ export function HeroSection() {
           >
             <span
               data-hero-back-type
-              className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#EAE2D3]"
+              className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4]"
             >
               KEY ACCOUNT
             </span>
 
             <h1
               data-hero-back-type
-              className="font-display block text-[clamp(3.6rem,18.2vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#EAE2D3]"
+              className="font-display block text-[clamp(3.6rem,18.2vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]"
             >
               STRATEGIST
             </h1>
@@ -346,7 +346,7 @@ export function HeroSection() {
                     height={1024}
                     loading="eager"
                     decoding="sync"
-                    className="hero-cutout-mask block h-[56vh] max-h-[720px] min-h-[390px] w-auto max-w-none object-contain object-bottom sm:h-[66vh] lg:h-[76vh] lg:min-h-[540px]"
+                    className="hero-cutout-mask block h-[68vh] max-h-[880px] min-h-[450px] w-auto max-w-none object-contain object-bottom sm:h-[78vh] lg:h-[88vh] lg:min-h-[650px]"
                     style={{
                       filter:
                         "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
@@ -423,13 +423,13 @@ export function HeroSection() {
               </span>
 
               <div className="mt-2.5 flex flex-col">
-                <span className="font-display text-[clamp(2rem,2.9vw,2.85rem)] leading-[0.88] font-black tracking-[0.01em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(2rem,2.9vw,2.85rem)] leading-[0.88] font-black tracking-[0.01em] text-[#F3DEC4]">
                   GROWTH
                 </span>
                 <span className="font-editorial text-[clamp(1.95rem,2.75vw,2.75rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                   Made
                 </span>
-                <span className="font-display text-[clamp(2rem,2.9vw,2.85rem)] leading-[0.88] font-black tracking-[0.01em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(2rem,2.9vw,2.85rem)] leading-[0.88] font-black tracking-[0.01em] text-[#F3DEC4]">
                   REAL<span className="text-[#3B82F6]">.</span>
                 </span>
               </div>
@@ -465,7 +465,7 @@ export function HeroSection() {
               className="pointer-events-none relative flex flex-col items-center pb-0 text-center"
             >
               <div
-                className="flex items-center gap-3 text-[10.5px] font-bold tracking-[0.34em] text-[#F8FAFC] uppercase sm:text-[12px]"
+                className="flex items-center gap-3 text-[10.5px] font-bold tracking-[0.34em] text-[#F3DEC4] uppercase sm:text-[12px]"
                 style={{
                   textShadow:
                     "0 2px 14px rgba(5, 8, 18, 0.92), 0 1px 3px rgba(5, 8, 18, 0.98)",
@@ -479,7 +479,7 @@ export function HeroSection() {
               </div>
 
               <div
-                className="font-editorial mt-0.5 text-[clamp(3.35rem,7vw,6.15rem)] leading-[0.86] font-normal tracking-[0.03em] text-[#EAE2D3]"
+                className="font-editorial mt-0.5 text-[clamp(3.35rem,7vw,6.15rem)] leading-[0.86] font-normal tracking-[0.03em] text-[#F3DEC4]"
                 style={{
                   textShadow:
                     "0 2px 14px rgba(5, 8, 18, 0.92), 0 1px 3px rgba(5, 8, 18, 0.98)",
@@ -644,7 +644,7 @@ export function HeroSection() {
           <span className="text-[8.5px] font-semibold tracking-[0.16em] text-[#64748B] uppercase">
             Approach
           </span>
-          <p className="font-display mt-1.5 text-2xl leading-[0.9] font-black text-[#EAE2D3]">
+          <p className="font-display mt-1.5 text-2xl leading-[0.9] font-black text-[#F3DEC4]">
             GROWTH{" "}
             <span className="font-editorial font-light italic text-[#93B4E8]">
               Made

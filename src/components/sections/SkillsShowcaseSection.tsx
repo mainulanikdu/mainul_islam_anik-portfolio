@@ -46,6 +46,9 @@ export function SkillsShowcaseSection() {
   const isPlayingRef = useRef(isPlaying);
   const isVisibleRef = useRef(true);
   const safeActiveIndexRef = useRef(0);
+  const streamPosRef = useRef(0);
+  const targetPosRef = useRef<number | null>(null);
+  const lastSyncedIdxRef = useRef(0);
   const pointerRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0 });
   const scrollBoostRef = useRef(0);
   const lastScrollYRef = useRef(0);
@@ -99,51 +102,94 @@ export function SkillsShowcaseSection() {
     return () => ctx.revert();
   }, []);
 
-  // Continuous FAR -> NEAR Z-axis flow, driven by requestAnimationFrame (no React re-renders)
+  // Continuous FAR (-650px) -> CENTER (0px) -> PAST VIEWER (+260px) 3D Z-axis fly-through
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
-    let clock = 0;
     const count = filteredTerms.length;
+    if (count === 0) return;
+
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (isPlayingRef.current) clock += dt;
+
+      if (targetPosRef.current !== null) {
+        const diff = targetPosRef.current - streamPosRef.current;
+        if (Math.abs(diff) < 0.004) {
+          streamPosRef.current = targetPosRef.current;
+          targetPosRef.current = null;
+        } else {
+          streamPosRef.current += diff * Math.min(1, dt * 8.5);
+        }
+      } else if (isPlayingRef.current && count > 1) {
+        streamPosRef.current += dt * 0.42;
+      } else {
+        const snap = Math.round(streamPosRef.current);
+        const diff = snap - streamPosRef.current;
+        if (Math.abs(diff) > 0.002) {
+          streamPosRef.current += diff * Math.min(1, dt * 10);
+        } else {
+          streamPosRef.current = snap;
+        }
+      }
+
+      const nearest = ((Math.round(streamPosRef.current) % count) + count) % count;
+      if (nearest !== lastSyncedIdxRef.current) {
+        lastSyncedIdxRef.current = nearest;
+        setActiveIndex(nearest);
+      }
+
       const stage = stageRef.current;
       const w = stage ? stage.clientWidth : 1000;
       const h = stage ? stage.clientHeight : 400;
-      const rx = Math.min(w * 0.38, 520);
-      const ry = h * 0.34;
+      const farSpan = Math.min(4.2, Math.max(1.6, count * 0.55));
+
       for (let i = 0; i < count; i++) {
         const el = flowRefs.current[i];
         if (!el) continue;
-        const p = (clock * 0.075 + i / count) % 1;
-        const z = -1700 + p * 2000;
-        const angle = (i / count) * Math.PI * 2 + 0.55;
-        const x = Math.cos(angle) * rx;
-        const y = Math.sin(angle) * ry;
-        const fade = Math.sin(Math.PI * Math.pow(p, 0.8));
-        const isFocalTerm = i === safeActiveIndexRef.current;
-        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(0)}px)`;
-        el.style.opacity = isFocalTerm ? "0" : (fade * 0.62).toFixed(3);
+
+        let d = ((i - streamPosRef.current) % count + count) % count;
+        if (d > count / 2) d -= count;
+
+        let x = 0;
+        let y = -18;
+        let z = 0;
+        let scale = 1;
+        let opacity = 1;
+        let blur = 0;
+
+        if (d >= 0) {
+          const t = Math.min(1, d / farSpan);
+          z = -650 * Math.pow(t, 0.92);
+          opacity = d > farSpan ? 0 : Math.max(0, 1 - Math.pow(t, 0.72) * 0.88);
+          blur = Math.min(4.5, t * 4.5);
+          const spread = Math.sin(Math.min(1, d / 1.4) * (Math.PI / 2));
+          x = Math.sin(i * 2.3 + 0.6) * spread * Math.min(w * 0.22, 220);
+          y = -18 + Math.cos(i * 1.9) * spread * (h * 0.16);
+        } else {
+          const nearSpan = 1.05;
+          const t = Math.min(1, -d / nearSpan);
+          z = 260 * t;
+          scale = 1 + t * 0.35;
+          opacity = Math.max(0, 1 - Math.pow(t, 0.75));
+          blur = t * 3.5;
+          y = -18 - t * 14;
+        }
+
+        const isFocal = Math.abs(d) < 0.32;
+        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : "none";
+        el.style.color = isFocal ? "#F3DEC4" : "#93B4E8";
+        el.style.zIndex = isFocal ? "20" : String(Math.max(1, Math.round(15 - Math.abs(d) * 2)));
       }
+
       raf = requestAnimationFrame(tick);
     };
+
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [filteredTerms]);
-
-  // Auto-advance active focal capability along the Z-axis stream when playing
-  useEffect(() => {
-    if (!isPlaying || reducedMotion || filteredTerms.length <= 1) return;
-
-    const interval = window.setInterval(() => {
-      if (!isVisibleRef.current) return;
-      setActiveIndex((prev) => (prev + 1) % filteredTerms.length);
-    }, 3000);
-
-    return () => window.clearInterval(interval);
-  }, [isPlaying, reducedMotion, filteredTerms.length]);
 
   // Lightweight 60fps Three.js WebGL Z-Axis Depth Field + Cursor & Scroll-Velocity Reactor
   useEffect(() => {
@@ -304,19 +350,41 @@ export function SkillsShowcaseSection() {
     }
   }, [reducedMotion]);
 
+  const jumpToIndex = (targetIdx: number) => {
+    const count = filteredTerms.length;
+    if (count === 0) return;
+    let delta = ((targetIdx - streamPosRef.current) % count + count) % count;
+    if (delta > count / 2) delta -= count;
+    targetPosRef.current = streamPosRef.current + delta;
+    setActiveIndex(targetIdx);
+  };
+
   const handleCategoryChange = (nextCategory: SpatialSkillCategory) => {
+    streamPosRef.current = 0;
+    targetPosRef.current = null;
+    lastSyncedIdxRef.current = 0;
     setCategory(nextCategory);
     setActiveIndex(0);
   };
 
   const handlePrev = () => {
-    setActiveIndex((prev) =>
-      prev === 0 ? filteredTerms.length - 1 : prev - 1
-    );
+    const count = filteredTerms.length;
+    if (count === 0) return;
+    const base = targetPosRef.current ?? Math.round(streamPosRef.current);
+    targetPosRef.current = base - 1;
+    const nextIdx = ((Math.round(targetPosRef.current) % count) + count) % count;
+    lastSyncedIdxRef.current = nextIdx;
+    setActiveIndex(nextIdx);
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % filteredTerms.length);
+    const count = filteredTerms.length;
+    if (count === 0) return;
+    const base = targetPosRef.current ?? Math.round(streamPosRef.current);
+    targetPosRef.current = base + 1;
+    const nextIdx = ((Math.round(targetPosRef.current) % count) + count) % count;
+    lastSyncedIdxRef.current = nextIdx;
+    setActiveIndex(nextIdx);
   };
 
   const totalStr = String(filteredTerms.length).padStart(2, "0");
@@ -332,7 +400,7 @@ export function SkillsShowcaseSection() {
       {/* Subtle Architectural Chapter Watermark */}
       <div
         aria-hidden="true"
-        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#EAE2D3]/[0.02] select-none lg:block"
+        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#F3DEC4]/[0.02] select-none lg:block"
       >
         04
       </div>
@@ -361,14 +429,14 @@ export function SkillsShowcaseSection() {
             </div>
 
             <h2 id="skills-heading" className="mt-4 flex flex-col gap-1">
-              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                 CAPABILITIES
               </span>
               <span className="flex flex-wrap items-baseline gap-x-4">
                 <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                   in
                 </span>
-                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   MOTION<span className="text-[#3B82F6]">.</span>
                 </span>
               </span>
@@ -502,22 +570,12 @@ export function SkillsShowcaseSection() {
                   ref={(el) => {
                     flowRefs.current[i] = el;
                   }}
-                  aria-hidden="true"
-                  className="font-display pointer-events-none absolute top-1/2 left-1/2 whitespace-nowrap text-[clamp(1.3rem,3.2vw,2.7rem)] leading-none font-black tracking-[0.01em] text-[#93B4E8] opacity-0 will-change-transform"
+                  aria-hidden={i !== safeActiveIndex}
+                  className="font-display pointer-events-none absolute top-1/2 left-1/2 px-3 text-center text-[clamp(2.4rem,7.6vw,6rem)] leading-[0.9] font-black tracking-[-0.015em] whitespace-nowrap text-[#F3DEC4] [text-shadow:0_8px_40px_rgba(59,130,246,0.42)] will-change-transform"
                 >
                   {term.label}
                 </span>
               ))}
-
-              {activeTerm && (
-                <span
-                  key={activeTerm.id}
-                  className="font-display relative z-10 px-3 text-center text-[clamp(2.4rem,8vw,6.2rem)] leading-[0.9] font-black tracking-[-0.015em] whitespace-nowrap text-[#EAE2D3] [text-shadow:0_8px_40px_rgba(59,130,246,0.42)]"
-                  style={{ transform: "translate3d(0, -16px, 60px)" }}
-                >
-                  {activeTerm.label}
-                </span>
-              )}
             </div>
 
             {/* Bottom-Center Active Focal Readout */}
@@ -618,7 +676,7 @@ export function SkillsShowcaseSection() {
               <button
                 key={term.id}
                 type="button"
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => jumpToIndex(idx)}
                 className={`group flex flex-col items-start justify-between p-4 text-left transition-colors duration-200 ${
                   isActive
                     ? "bg-[#111827] ring-1 ring-inset ring-[#3B82F6]"
@@ -667,7 +725,7 @@ export function SkillsShowcaseSection() {
                   </span>
                 </div>
 
-                <h3 className="font-display mt-3 text-2xl leading-tight font-extrabold tracking-[0.01em] text-[#EAE2D3]">
+                <h3 className="font-display mt-3 text-2xl leading-tight font-extrabold tracking-[0.01em] text-[#F3DEC4]">
                   {pillar.title}
                 </h3>
                 <p className="mt-2.5 text-[13.5px] leading-[1.68] text-[#94A3B8]">

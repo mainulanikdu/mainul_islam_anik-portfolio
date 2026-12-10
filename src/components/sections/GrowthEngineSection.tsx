@@ -97,7 +97,7 @@ export function GrowthEngineSection() {
       {/* Subtle Architectural Chapter Watermark */}
       <div
         aria-hidden="true"
-        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#EAE2D3]/[0.02] select-none lg:block"
+        className="font-display pointer-events-none absolute top-24 right-6 hidden text-[clamp(14rem,24vw,26rem)] leading-none font-black tracking-[-0.06em] text-[#F3DEC4]/[0.02] select-none lg:block"
       >
         03
       </div>
@@ -130,14 +130,14 @@ export function GrowthEngineSection() {
               id="growth-heading"
               className="mt-4 flex flex-col gap-1 will-change-transform"
             >
-              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                 ACCOUNT
               </span>
               <span className="flex flex-wrap items-baseline gap-x-4">
                 <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                   Growth
                 </span>
-                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#EAE2D3]">
+                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   ENGINE<span className="text-[#3B82F6]">.</span>
                 </span>
               </span>
@@ -156,7 +156,7 @@ export function GrowthEngineSection() {
                   key={metric.label}
                   className="group flex flex-col justify-between bg-[#111827] p-4 transition-colors duration-200 hover:bg-[#161F33]"
                 >
-                  <span className="font-display text-[clamp(1.9rem,2.6vw,2.45rem)] leading-none font-black text-[#EAE2D3] transition-colors group-hover:text-[#60A5FA]">
+                  <span className="font-display text-[clamp(1.9rem,2.6vw,2.45rem)] leading-none font-black text-[#F3DEC4] transition-colors group-hover:text-[#60A5FA]">
                     {metric.value}
                   </span>
                   <div className="mt-3">
@@ -239,7 +239,7 @@ export function GrowthEngineSection() {
                   </p>
 
                   {/* Stage Title */}
-                  <h3 className="font-display mt-2 text-[clamp(1.7rem,2.2vw,2.15rem)] leading-[0.96] font-extrabold tracking-[0.01em] text-[#EAE2D3]">
+                  <h3 className="font-display mt-2 text-[clamp(1.7rem,2.2vw,2.15rem)] leading-[0.96] font-extrabold tracking-[0.01em] text-[#F3DEC4]">
                     {stage.title}
                   </h3>
 
