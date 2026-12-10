@@ -21,6 +21,41 @@ export function AboutChronologySection() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
+        "[data-folio-rule]",
+        { scaleX: 0, transformOrigin: "left center" },
+        {
+          scaleX: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        "[data-headline-line]",
+        { yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: "power4.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 85%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         "[data-about-reveal]",
         { y: 40, scale: 0.97, opacity: 0 },
         {
@@ -65,14 +100,20 @@ export function AboutChronologySection() {
           { scaleY: 0, transformOrigin: "top center" },
           {
             scaleY: 1,
-            duration: 1.0,
-            ease: "power2.out",
+            ease: "none",
             immediateRender: false,
-            clearProps: "transform",
             scrollTrigger: {
               trigger: "[data-about-timeline]",
-              start: "top 86%",
-              once: true,
+              start: "top 78%",
+              end: "bottom 65%",
+              scrub: 0.5,
+              onUpdate: (self) => {
+                const nodes = sectionEl.querySelectorAll<HTMLElement>("[data-timeline-node]");
+                nodes.forEach((node, i) => {
+                  const threshold = nodes.length > 1 ? (i / (nodes.length - 1)) * 0.85 : 0;
+                  node.dataset.active = self.progress >= threshold ? "true" : "false";
+                });
+              },
             },
           }
         );
@@ -188,7 +229,7 @@ export function AboutChronologySection() {
               <div
                 ref={spineRef}
                 aria-hidden="true"
-                className="absolute top-2 bottom-2 left-[7px] w-px bg-gradient-to-b from-[#3B82F6] via-[#3B82F6]/60 to-[#1E293B]"
+                className="absolute top-2 bottom-2 left-[6.5px] w-[2px] bg-gradient-to-b from-[#60A5FA] via-[#3B82F6] to-[#3B82F6]/70 shadow-[0_0_12px_rgba(59,130,246,0.65)]"
               />
 
               <ol className="flex flex-col gap-5">
@@ -203,10 +244,12 @@ export function AboutChronologySection() {
                     >
                       {/* Radial Milestone Node */}
                       <span
+                        data-timeline-node
+                        data-active="false"
                         aria-hidden="true"
-                        className="absolute top-6 -left-[29px] flex h-4 w-4 items-center justify-center rounded-full border border-[#3B82F6]/70 bg-[#0B0F19] shadow-[0_0_12px_rgba(59,130,246,0.55)] sm:-left-[37px]"
+                        className="group/node absolute top-6 -left-[29px] flex h-4 w-4 items-center justify-center rounded-full border border-[#1E293B] bg-[#0B0F19] transition-all duration-300 data-[active=true]:border-[#60A5FA] data-[active=true]:shadow-[0_0_16px_rgba(59,130,246,0.9)] sm:-left-[37px]"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6] transition-transform duration-300 group-hover:scale-125" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#334155] transition-all duration-300 group-data-[active=true]/node:scale-125 group-data-[active=true]/node:bg-[#60A5FA]" />
                       </span>
 
                       <div className="flex items-center justify-between gap-3">
@@ -269,15 +312,25 @@ export function AboutChronologySection() {
                 id="about-heading"
                 className="mt-4 flex flex-col gap-1 border-b border-[#1E293B] pb-7 will-change-transform"
               >
-                <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                  BEYOND
-                </span>
-                <span className="flex flex-wrap items-baseline gap-x-4">
-                  <span className="font-editorial text-[clamp(2.8rem,6.4vw,5.1rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
-                    the
+                <span className="block overflow-hidden">
+                  <span
+                    data-headline-line
+                    className="font-display block text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]"
+                  >
+                    BEYOND
                   </span>
-                  <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                    TITLE<span className="text-[#3B82F6]">.</span>
+                </span>
+                <span className="block overflow-hidden">
+                  <span
+                    data-headline-line
+                    className="flex flex-wrap items-baseline gap-x-4"
+                  >
+                    <span className="font-editorial text-[clamp(2.8rem,6.4vw,5.1rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                      the
+                    </span>
+                    <span className="font-display text-[clamp(3.35rem,7.8vw,6.2rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                      TITLE<span className="text-[#3B82F6]">.</span>
+                    </span>
                   </span>
                 </span>
               </h2>

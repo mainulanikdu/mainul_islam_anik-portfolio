@@ -79,6 +79,41 @@ export function SkillsShowcaseSection() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
+        "[data-folio-rule]",
+        { scaleX: 0, transformOrigin: "left center" },
+        {
+          scaleX: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        "[data-headline-line]",
+        { yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: "power4.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 85%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         "[data-skills-reveal]",
         { y: 40, scale: 0.97, opacity: 0 },
         {
@@ -122,7 +157,7 @@ export function SkillsShowcaseSection() {
           streamPosRef.current += diff * Math.min(1, dt * 8.5);
         }
       } else if (isPlayingRef.current && count > 1) {
-        streamPosRef.current += dt * 0.42;
+        streamPosRef.current += dt * 0.60;
       } else {
         const snap = Math.round(streamPosRef.current);
         const diff = snap - streamPosRef.current;
@@ -350,15 +385,6 @@ export function SkillsShowcaseSection() {
     }
   }, [reducedMotion]);
 
-  const jumpToIndex = (targetIdx: number) => {
-    const count = filteredTerms.length;
-    if (count === 0) return;
-    let delta = ((targetIdx - streamPosRef.current) % count + count) % count;
-    if (delta > count / 2) delta -= count;
-    targetPosRef.current = streamPosRef.current + delta;
-    setActiveIndex(targetIdx);
-  };
-
   const handleCategoryChange = (nextCategory: SpatialSkillCategory) => {
     streamPosRef.current = 0;
     targetPosRef.current = null;
@@ -429,15 +455,19 @@ export function SkillsShowcaseSection() {
             </div>
 
             <h2 id="skills-heading" className="mt-4 flex flex-col gap-1">
-              <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                CAPABILITIES
-              </span>
-              <span className="flex flex-wrap items-baseline gap-x-4">
-                <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
-                  in
+              <span className="block overflow-hidden">
+                <span data-headline-line className="font-display block text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  CAPABILITIES
                 </span>
-                <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                  MOTION<span className="text-[#3B82F6]">.</span>
+              </span>
+              <span className="block overflow-hidden">
+                <span data-headline-line className="flex flex-wrap items-baseline gap-x-4">
+                  <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                    in
+                  </span>
+                  <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                    MOTION<span className="text-[#3B82F6]">.</span>
+                  </span>
                 </span>
               </span>
             </h2>
@@ -578,13 +608,16 @@ export function SkillsShowcaseSection() {
               ))}
             </div>
 
-            {/* Bottom-Center Active Focal Readout */}
+            {/* Minimalist Single-Line Active Focal Caption */}
             {activeTerm && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 mx-auto flex max-w-[640px] flex-col items-center px-4 text-center sm:bottom-6 sm:px-5">
-                <span className="border border-[#3B82F6]/40 bg-[#0B0F19]/90 px-2.5 py-0.5 text-[9.5px] font-bold tracking-[0.18em] text-[#60A5FA] uppercase backdrop-blur-sm sm:px-3 sm:py-1 sm:text-[10px]">
-                  {activeTerm.index} / {activeTerm.category}
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 mx-auto flex max-w-[740px] items-center justify-center gap-3 px-5 text-center sm:bottom-6">
+                <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.2em] text-[#60A5FA] uppercase">
+                  {activeTerm.index} · {activeTerm.category}
                 </span>
-                <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#CBD5E1] sm:line-clamp-none sm:text-[14.5px]">
+                <span aria-hidden="true" className="text-[#334155]">
+                  —
+                </span>
+                <p className="truncate text-[12.5px] tracking-[0.01em] text-[#CBD5E1] sm:text-[13.5px]">
                   {activeTerm.detail}
                 </p>
               </div>
@@ -663,46 +696,6 @@ export function SkillsShowcaseSection() {
               </button>
             </div>
           </div>
-        </div>
-
-        {/* Crisp Capability Index Strip Below Stage */}
-        <div
-          data-skills-reveal
-          className="mt-6 grid grid-cols-2 gap-px border border-[#1E293B] bg-[#1E293B] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
-        >
-          {filteredTerms.map((term, idx) => {
-            const isActive = idx === safeActiveIndex;
-            return (
-              <button
-                key={term.id}
-                type="button"
-                onClick={() => jumpToIndex(idx)}
-                className={`group flex flex-col items-start justify-between p-4 text-left transition-colors duration-200 ${
-                  isActive
-                    ? "bg-[#111827] ring-1 ring-inset ring-[#3B82F6]"
-                    : "bg-[#0B0F19] hover:bg-[#111827]"
-                }`}
-              >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-bold text-[#3B82F6]">
-                    {term.index}
-                  </span>
-                  <span className="text-[9px] font-semibold tracking-[0.14em] text-[#64748B] uppercase">
-                    {term.category}
-                  </span>
-                </div>
-                <span
-                  className={`mt-2.5 text-[11.5px] font-bold tracking-[0.08em] uppercase transition-colors ${
-                    isActive
-                      ? "text-[#60A5FA]"
-                      : "text-[#CBD5E1] group-hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  {term.label}
-                </span>
-              </button>
-            );
-          })}
         </div>
 
         {/* 3 Flagship Commercial Pillars Summary Bar */}

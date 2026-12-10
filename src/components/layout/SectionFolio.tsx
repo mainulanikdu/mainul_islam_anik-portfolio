@@ -12,9 +12,13 @@ export function SectionFolio({
   className = "",
 }: SectionFolioProps) {
   return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-[#1E293B] pb-3.5 ${className}`}
-    >
+    <div className={className}>
+      <div
+        data-folio-rule
+        aria-hidden="true"
+        className="mb-3.5 h-px w-full bg-[#1E293B]"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-[#1E293B] pb-3.5">
       <div className="flex shrink-0 items-center gap-2.5">
         <span
           aria-hidden="true"
@@ -34,6 +38,7 @@ export function SectionFolio({
       <span className="text-[10px] font-semibold tracking-[0.14em] text-[#94A3B8] uppercase sm:text-[11px] sm:tracking-[0.18em]">
         {metaRight}
       </span>
+      </div>
     </div>
   );
 }

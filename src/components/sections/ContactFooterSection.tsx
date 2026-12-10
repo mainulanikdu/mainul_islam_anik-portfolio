@@ -36,6 +36,41 @@ export function ContactFooterSection() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
+        "[data-folio-rule]",
+        { scaleX: 0, transformOrigin: "left center" },
+        {
+          scaleX: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        "[data-headline-line]",
+        { yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          ease: "power4.out",
+          immediateRender: false,
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top 85%",
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
         "[data-contact-reveal]",
         { y: 40, scale: 0.97, opacity: 0 },
         {
@@ -148,15 +183,21 @@ export function ContactFooterSection() {
 
               {/* Oversized Stacked Display + Italic Serif CTA Headline */}
               <h2 id="contact-heading" className="mt-7 flex flex-col gap-1">
-                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                  {portfolioData.contact.headingLead}
+                <span className="block overflow-hidden">
+                  <span data-headline-line className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                    {portfolioData.contact.headingLead}
+                  </span>
                 </span>
-                <span className="font-editorial text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
-                  {portfolioData.contact.headingItalic}
+                <span className="block overflow-hidden">
+                  <span data-headline-line className="font-editorial block text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                    {portfolioData.contact.headingItalic}
+                  </span>
                 </span>
-                <span className="font-display text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
-                  {portfolioData.contact.headingEnd.replace(".", "")}
-                  <span className="text-[#3B82F6]">.</span>
+                <span className="block overflow-hidden">
+                  <span data-headline-line className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                    {portfolioData.contact.headingEnd.replace(".", "")}
+                    <span className="text-[#3B82F6]">.</span>
+                  </span>
                 </span>
               </h2>
 

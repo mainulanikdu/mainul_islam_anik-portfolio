@@ -312,11 +312,11 @@ export function HeroSection() {
 
         {/* z-[10]: Guaranteed-Visible Portrait Cutout with Electric Cobalt Studio Rim-Light Wrap */}
         <div
+          className="bottom-[66px] sm:bottom-[60px] lg:bottom-[52px]"
           style={{
             position: "absolute",
             left: "50%",
             transform: "translateX(-50%)",
-            bottom: "52px",
             zIndex: 10,
             display: "flex",
             alignItems: "flex-end",
@@ -346,7 +346,7 @@ export function HeroSection() {
                     height={1024}
                     loading="eager"
                     decoding="sync"
-                    className="hero-cutout-mask block h-[68vh] max-h-[880px] min-h-[450px] w-auto max-w-none object-contain object-bottom sm:h-[78vh] lg:h-[88vh] lg:min-h-[650px]"
+                    className="hero-cutout-mask block h-[70vh] max-h-[880px] min-h-[470px] w-auto max-w-none object-contain object-bottom sm:h-[78vh] lg:h-[88vh] lg:min-h-[650px]"
                     style={{
                       filter:
                         "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
@@ -409,6 +409,54 @@ export function HeroSection() {
 
           {/* Lower Stage Overlay: Centered Identity + Desktop/Tablet Flanking Corners */}
           <div className="relative mt-auto flex w-full items-end justify-center pt-10">
+            {/* Mobile Floating z-30 Left Editorial Overlay (Over Left Shoulder/Torso) */}
+            <div
+              data-hero-corner
+              className="pointer-events-none absolute bottom-[132px] left-0 z-30 flex max-w-[142px] flex-col items-start text-left md:hidden"
+              style={{
+                textShadow:
+                  "0 2px 12px rgba(5, 8, 18, 0.95), 0 1px 3px rgba(5, 8, 18, 0.98)",
+              }}
+            >
+              <span aria-hidden="true" className="mb-1.5 h-[1.5px] w-4 bg-[#3B82F6]" />
+              <span className="text-[7.5px] font-semibold tracking-[0.16em] text-[#CBD5E1] uppercase">
+                A Different Approach
+              </span>
+              <p className="font-display mt-1 text-[21px] leading-[0.88] font-black text-[#F3DEC4]">
+                GROWTH{" "}
+                <span className="font-editorial font-light italic text-[#93B4E8]">
+                  Made
+                </span>{" "}
+                REAL<span className="text-[#3B82F6]">.</span>
+              </p>
+              <span className="mt-1.5 text-[8px] font-bold tracking-[0.16em] text-[#94A3B8] uppercase">
+                {portfolioData.identity.cityShort} ↗
+              </span>
+            </div>
+
+            {/* Mobile Floating z-30 Right Editorial Overlay (Over Right Shoulder/Torso) */}
+            <div
+              data-hero-corner
+              className="pointer-events-none absolute right-0 bottom-[132px] z-30 flex max-w-[152px] flex-col items-end text-right md:hidden"
+              style={{
+                textShadow:
+                  "0 2px 12px rgba(5, 8, 18, 0.95), 0 1px 3px rgba(5, 8, 18, 0.98)",
+              }}
+            >
+              <span aria-hidden="true" className="mb-1.5 h-[1.5px] w-4 bg-[#3B82F6]" />
+              <span className="text-[7.5px] font-semibold tracking-[0.16em] text-[#CBD5E1] uppercase">
+                Next Chapter
+              </span>
+              <p className="mt-1 text-[9px] leading-tight font-bold tracking-[0.08em] text-[#F3DEC4] uppercase">
+                <span className="text-[#3B82F6]">01</span> Key Account Mgr.
+              </p>
+              <p className="text-[8px] text-[#CBD5E1]">Be-Up Tech · Betopia</p>
+              <p className="mt-1 text-[9px] leading-tight font-bold tracking-[0.08em] text-[#F3DEC4] uppercase">
+                <span className="text-[#3B82F6]">02</span> MA, Info Science
+              </p>
+              <p className="text-[8px] text-[#CBD5E1]">University of Dhaka</p>
+            </div>
+
             {/* Desktop/Tablet Bottom-Left Editorial Corner */}
             <div
               data-hero-corner
@@ -638,40 +686,6 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Compact Mobile Flanking Micro-Columns (Positioned Cleanly Below Stage with Zero Portrait Collision) */}
-      <div className="grid grid-cols-2 gap-4 border-t border-[#1E293B] bg-[#0B0F19] px-4 py-5 sm:px-8 md:hidden">
-        <div className="flex flex-col items-start border-r border-[#1E293B] pr-3 text-left">
-          <span className="text-[8.5px] font-semibold tracking-[0.16em] text-[#64748B] uppercase">
-            Approach
-          </span>
-          <p className="font-display mt-1.5 text-2xl leading-[0.9] font-black text-[#F3DEC4]">
-            GROWTH{" "}
-            <span className="font-editorial font-light italic text-[#93B4E8]">
-              Made
-            </span>{" "}
-            REAL<span className="text-[#3B82F6]">.</span>
-          </p>
-          <span className="mt-2 text-[9px] font-bold tracking-[0.16em] text-[#94A3B8] uppercase">
-            {portfolioData.identity.cityShort} ↗
-          </span>
-        </div>
-
-        <div className="flex flex-col items-start pl-1 text-left">
-          <span className="text-[8.5px] font-semibold tracking-[0.16em] text-[#64748B] uppercase">
-            Current Chapter
-          </span>
-          <p className="mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.08em] text-[#F8FAFC] uppercase">
-            <span className="text-[#3B82F6]">01</span> Key Account Mgr.
-          </p>
-          <p className="text-[9.5px] text-[#94A3B8]">
-            Be-Up Tech · Betopia
-          </p>
-          <p className="mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.08em] text-[#F8FAFC] uppercase">
-            <span className="text-[#3B82F6]">02</span> MA, Info Science
-          </p>
-          <p className="text-[9.5px] text-[#94A3B8]">University of Dhaka</p>
-        </div>
-      </div>
     </section>
   );
 }
