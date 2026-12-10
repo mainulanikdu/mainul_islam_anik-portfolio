@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { SectionFolio } from "@/components/layout/SectionFolio";
 import { handleSpotlightMove } from "@/lib/spotlight";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap } from "@/lib/gsap";
 
 export function ExperienceSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -16,73 +17,7 @@ export function ExperienceSection() {
   const activeRole = roles[activeIndex];
   const totalCount = String(roles.length).padStart(2, "0");
 
-  // ScrollTrigger entrance (Strict Mode safe via gsap.context + immediateRender: false)
-  useEffect(() => {
-    registerGsapPlugins();
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-exp-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useSectionReveal(sectionRef);
 
   // Smooth transition on active role tab switch (never locks at opacity 0)
   useEffect(() => {
@@ -133,7 +68,7 @@ export function ExperienceSection() {
 
       <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Chapter Folio */}
-        <div data-exp-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="05"
             label="Experience · Career Trajectory"
@@ -143,7 +78,7 @@ export function ExperienceSection() {
 
         {/* Editorial Spread Header */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div data-exp-reveal className="lg:col-span-7">
+          <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                 ✦
@@ -161,7 +96,7 @@ export function ExperienceSection() {
                 </span>
               </span>
               <span className="block overflow-hidden">
-                <span data-headline-line className="flex flex-wrap items-baseline gap-x-4">
+                <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
                   <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     in
                   </span>
@@ -174,7 +109,7 @@ export function ExperienceSection() {
           </div>
 
           <div
-            data-exp-reveal
+            data-reveal-item
             className="border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
             <p className="text-[15.5px] leading-[1.75] text-[#94A3B8]">
@@ -189,7 +124,7 @@ export function ExperienceSection() {
 
         {/* Interactive Showcase Frame (Inspired by shajedulkabir.me #experience) */}
         <div
-          data-exp-reveal
+          data-reveal-item
           className="relative mt-12 overflow-hidden border border-[#1E293B] bg-[#111827]"
         >
           {/* Ambient Electric Cobalt Atmospheric Glow */}

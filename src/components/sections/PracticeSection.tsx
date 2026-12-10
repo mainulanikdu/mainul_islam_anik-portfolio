@@ -14,7 +14,8 @@ import { SectionFolio } from "@/components/layout/SectionFolio";
 import { PracticeDiagram } from "@/components/visuals/PracticeDiagrams";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { handleSpotlightMove } from "@/lib/spotlight";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap } from "@/lib/gsap";
 
 export function PracticeSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -31,91 +32,7 @@ export function PracticeSection() {
   const projects = portfolioData.practiceShowcases;
   const totalCount = String(projects.length).padStart(2, "0");
 
-  // Strict-Mode-safe ScrollTrigger entrance + subtle headline scrub depth
-  useEffect(() => {
-    registerGsapPlugins();
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-practice-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      if (window.innerWidth >= 1024 && headlineRef.current) {
-        gsap.fromTo(
-          headlineRef.current,
-          { y: 18 },
-          {
-            y: -18,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useSectionReveal(sectionRef);
 
   // Crisp 3D slide-in transition on activeIndex change (applied to inner wrapper so outer deck transform is never overridden)
   useEffect(() => {
@@ -243,7 +160,7 @@ export function PracticeSection() {
 
       <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Chapter Folio */}
-        <div data-practice-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="006"
             label="Practice · Selected Work"
@@ -253,7 +170,7 @@ export function PracticeSection() {
 
         {/* Editorial Header */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div data-practice-reveal className="lg:col-span-7">
+          <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                 ✦
@@ -275,7 +192,7 @@ export function PracticeSection() {
                 </span>
               </span>
               <span className="block overflow-hidden">
-                <span data-headline-line className="flex flex-wrap items-baseline gap-x-4">
+                <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
                   <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     in
                   </span>
@@ -288,7 +205,7 @@ export function PracticeSection() {
           </div>
 
           <div
-            data-practice-reveal
+            data-reveal-item
             className="flex flex-col justify-between gap-4 border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
             <p className="text-[15px] leading-[1.75] text-[#94A3B8]">
@@ -310,7 +227,7 @@ export function PracticeSection() {
 
         {/* Direct Index Selector Pills (Horizontally scrollable on mobile) */}
         <div
-          data-practice-reveal
+          data-reveal-item
           role="tablist"
           aria-label="Select practice dossier"
           className="no-scrollbar -mx-5 mt-10 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
@@ -342,11 +259,11 @@ export function PracticeSection() {
           })}
         </div>
 
-        {/* Compact single-stage overlapping 3D perspective deck (fixed height — never stacks vertically) */}
+        {/* Fixed-Height Single-Stage Overlapping 3D Deck (Zero normal-flow stacking) */}
         <div
-          data-practice-reveal
+          data-reveal-item
+          data-reveal-delay="2"
           className="relative mt-10 sm:mt-12"
-          style={{ perspective: "1600px" }}
         >
           {/* Giant ghosted type behind the deck */}
           <div
@@ -356,19 +273,39 @@ export function PracticeSection() {
             WORK <span className="text-[#3B82F6]/[0.12]">•</span> MOTION
           </div>
 
-          <div className="relative mx-auto h-[510px] max-w-[1100px] sm:h-[445px] lg:h-[425px]">
+          <div className="relative mx-auto mb-20 h-[500px] w-full max-w-[1100px] sm:h-[440px] lg:h-[420px]">
             {projects.map((project, idx) => {
               const offset =
                 (idx - activeIndex + projects.length) % projects.length;
               const isFront = offset === 0;
-              const depth = Math.min(offset, 3);
 
-              const translateY = depth * 22;
-              const scale = 1 - depth * 0.055;
-              const rotateX = depth * 1.6;
-              const rotateZ = depth === 0 ? 0 : depth % 2 === 0 ? -1.4 : 1.4;
-              const zIndex = projects.length - offset;
-              const cardOpacity = isFront ? 1 : Math.max(0.65, 0.92 - depth * 0.1);
+              const deckStyle =
+                offset === 0
+                  ? {
+                      zIndex: 40,
+                      transform: "translate3d(0, 0px, 0) scale(1) rotate(0deg)",
+                      opacity: 1,
+                    }
+                  : offset === 1
+                    ? {
+                        zIndex: 30,
+                        transform:
+                          "translate3d(0, 22px, 0) scale(0.96) rotate(-0.6deg)",
+                        opacity: 0.72,
+                      }
+                    : offset === 2
+                      ? {
+                          zIndex: 20,
+                          transform:
+                            "translate3d(0, 42px, 0) scale(0.92) rotate(0.6deg)",
+                          opacity: 0.45,
+                        }
+                      : {
+                          zIndex: 10,
+                          transform:
+                            "translate3d(0, 60px, 0) scale(0.88) rotate(-0.8deg)",
+                          opacity: 0.25,
+                        };
 
               return (
                 <article
@@ -382,19 +319,25 @@ export function PracticeSection() {
                     }
                   }}
                   style={{
-                    zIndex,
-                    opacity: cardOpacity,
-                    transformOrigin: "50% 0%",
-                    transform: `translate3d(calc(var(--deck-x-step) * ${depth}), ${translateY}px, ${-depth * 70}px) rotateX(${rotateX}deg) rotateZ(${rotateZ}deg) scale(${scale})`,
-                    filter: isFront ? "none" : `brightness(${1 - depth * 0.05})`,
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    width: "100%",
+                    zIndex: deckStyle.zIndex,
+                    transform: deckStyle.transform,
+                    opacity: deckStyle.opacity,
+                    pointerEvents: "auto",
+                    transition:
+                      "transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease",
                   }}
-                  className={`spotlight-surface group absolute inset-x-0 top-0 h-[430px] cursor-pointer overflow-hidden border bg-[#111827] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[370px] lg:h-[350px] ${
+                  className={`spotlight-surface group h-[430px] cursor-pointer overflow-hidden border bg-[#111827] sm:h-[370px] lg:h-[350px] ${
                     isFront
                       ? "border-[#1E293B] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)] hover:border-[#3B82F6]"
                       : "border-[#26334a] hover:border-[#3B82F6]/45"
                   }`}
                 >
-                  {/* Inner wrapper isolates slide/hover-tilt transforms from outer deck stacking transform */}
+                  {/* Inner wrapper isolates slide/hover-tilt transforms from outer deck transform */}
                   <div
                     ref={(el) => {
                       cardInnerRefs.current[idx] = el;
@@ -426,7 +369,10 @@ export function PracticeSection() {
                             className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                           />
                           <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 border border-[#1E293B] bg-[#0B0F19]/90 px-2 py-0.5 text-[9px] font-semibold tracking-[0.16em] text-[#F8FAFC] uppercase backdrop-blur-sm">
-                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]"
+                            />
                             <span>{project.status}</span>
                           </div>
                         </div>
@@ -487,10 +433,11 @@ export function PracticeSection() {
           </div>
         </div>
 
-        {/* Clean Deck Transport Bar (← PREV · 01 / 04 · NEXT →) */}
+        {/* Clean Deck Transport Bar (Strictly below stage with relative z-50 mt-20) */}
         <div
-          data-practice-reveal
-          className="mt-4 flex flex-wrap items-center justify-between gap-4 border border-[#1E293B] bg-[#111827]/85 px-4 py-4 sm:px-7"
+          data-reveal-item
+          data-reveal-delay="3"
+          className="relative z-50 mt-20 flex flex-wrap items-center justify-between gap-4 border border-[#1E293B] bg-[#111827]/95 px-4 py-4 sm:px-7"
         >
           <button
             id="practice-prev-btn"

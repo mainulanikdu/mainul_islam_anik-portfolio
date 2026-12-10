@@ -393,11 +393,11 @@ export function HeroSection() {
 
         {/* z-[20]: Foreground Status Badge, Crisp Text-Shadowed Identity, Flanking Corners */}
         <div className="relative z-[20] mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-between px-4 pt-3.5 pb-3 sm:px-8 lg:px-12 lg:pt-4 lg:pb-4">
-          {/* Top-Right Subtle Availability Status Badge */}
-          <div className="flex justify-center lg:justify-end">
+          {/* Top-Right Subtle Availability Status Badge (Desktop Only) */}
+          <div className="hidden justify-end lg:flex">
             <span
               id="hero-status-badge"
-              className="inline-flex items-center gap-1.5 border border-[#1E293B] bg-[#111827]/90 px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.1em] text-[#F8FAFC] backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1 sm:text-[10.5px] sm:tracking-[0.12em]"
+              className="inline-flex items-center gap-2 border border-[#1E293B] bg-[#111827]/90 px-3 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-[#F8FAFC] backdrop-blur-sm"
             >
               <span
                 aria-hidden="true"

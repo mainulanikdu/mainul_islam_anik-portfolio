@@ -8,7 +8,7 @@ import {
   type SpatialSkillCategory,
 } from "@/data/portfolio";
 import { SectionFolio } from "@/components/layout/SectionFolio";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
 
 const CATEGORIES: { id: SpatialSkillCategory; code: string; label: string }[] =
   [
@@ -70,72 +70,7 @@ export function SkillsShowcaseSection() {
     safeActiveIndexRef.current = safeActiveIndex;
   }, [safeActiveIndex]);
 
-  // Strict-Mode-safe GSAP ScrollTrigger entrance
-  useEffect(() => {
-    registerGsapPlugins();
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-skills-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useSectionReveal(sectionRef);
 
   // Continuous FAR (-650px) -> CENTER (0px) -> PAST VIEWER (+260px) 3D Z-axis fly-through
   useEffect(() => {
@@ -433,7 +368,7 @@ export function SkillsShowcaseSection() {
 
       <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Chapter Folio */}
-        <div data-skills-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="04"
             label="Skills · Capabilities & Tech Stack"
@@ -443,7 +378,7 @@ export function SkillsShowcaseSection() {
 
         {/* Editorial Header */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div data-skills-reveal className="lg:col-span-7">
+          <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                 ✦
@@ -461,7 +396,7 @@ export function SkillsShowcaseSection() {
                 </span>
               </span>
               <span className="block overflow-hidden">
-                <span data-headline-line className="flex flex-wrap items-baseline gap-x-4">
+                <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
                   <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     in
                   </span>
@@ -474,7 +409,7 @@ export function SkillsShowcaseSection() {
           </div>
 
           <div
-            data-skills-reveal
+            data-reveal-item
             className="flex flex-col justify-between gap-4 border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
             <p className="text-[15px] leading-[1.75] text-[#94A3B8]">
@@ -494,7 +429,7 @@ export function SkillsShowcaseSection() {
 
         {/* Discipline Filter Bar (Horizontally scrollable on mobile with no-scrollbar) */}
         <div
-          data-skills-reveal
+          data-reveal-item
           role="tablist"
           aria-label="Filter capabilities stream"
           className="no-scrollbar -mx-5 mt-10 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
@@ -526,7 +461,7 @@ export function SkillsShowcaseSection() {
 
         {/* INTERACTIVE 3D MULTI-DEPTH Z-AXIS STAGE */}
         <div
-          data-skills-reveal
+          data-reveal-item
           className="mt-8 overflow-hidden border border-[#1E293B] bg-[#0B0F19]"
         >
           {/* Stage Top Telemetry Header */}
@@ -700,7 +635,7 @@ export function SkillsShowcaseSection() {
 
         {/* 3 Flagship Commercial Pillars Summary Bar */}
         <div
-          data-skills-reveal
+          data-reveal-item
           className="mt-6 grid grid-cols-1 gap-px border border-[#1E293B] bg-[#1E293B] lg:grid-cols-3"
         >
           {portfolioData.competencies.flagshipPillars.map((pillar) => (

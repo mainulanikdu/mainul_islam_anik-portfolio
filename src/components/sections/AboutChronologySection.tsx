@@ -5,162 +5,59 @@ import { Award, GraduationCap, Users } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { SectionFolio } from "@/components/layout/SectionFolio";
 import { handleSpotlightMove } from "@/lib/spotlight";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
 
 export function AboutChronologySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const spineRef = useRef<HTMLDivElement | null>(null);
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
 
+  useSectionReveal(sectionRef);
+
+  // Scroll-driven Electric Cobalt vertical timeline fill line (works reliably on Desktop & iOS Safari)
   useEffect(() => {
-    registerGsapPlugins();
-
     const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
+    const spineEl = spineRef.current;
+    if (!sectionEl || !spineEl) return;
 
+    const timelineEl = sectionEl.querySelector<HTMLElement>("[data-about-timeline]");
+    if (!timelineEl) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
+    let rafId = 0;
+    const updateSpine = () => {
+      rafId = 0;
+      const rect = timelineEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const startY = vh * 0.82;
+      const endY = vh * 0.28;
+      const totalTravel = rect.height + (startY - endY);
+      const rawProgress = totalTravel > 0 ? (startY - rect.top) / totalTravel : 0;
+      const progress = Math.max(0, Math.min(1, rawProgress));
 
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
+      spineEl.style.transformOrigin = "top center";
+      spineEl.style.transform = `scaleY(${progress.toFixed(4)})`;
 
-      gsap.fromTo(
-        "[data-about-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
+      const nodes = timelineEl.querySelectorAll<HTMLElement>("[data-timeline-node]");
+      nodes.forEach((node, i) => {
+        const threshold = nodes.length > 1 ? (i / (nodes.length - 1)) * 0.78 : 0;
+        node.dataset.active = progress >= threshold ? "true" : "false";
+      });
+    };
 
-      // Subtle scroll-scrubbed headline depth on desktop
-      if (window.innerWidth >= 1024 && headlineRef.current) {
-        gsap.fromTo(
-          headlineRef.current,
-          { y: 18 },
-          {
-            y: -18,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpine);
       }
+    };
 
-      if (spineRef.current) {
-        gsap.fromTo(
-          spineRef.current,
-          { scaleY: 0, transformOrigin: "top center" },
-          {
-            scaleY: 1,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: "[data-about-timeline]",
-              start: "top 92%",
-              end: "bottom 70%",
-              scrub: 0.5,
-              onUpdate: (self) => {
-                const nodes = sectionEl.querySelectorAll<HTMLElement>("[data-timeline-node]");
-                nodes.forEach((node, i) => {
-                  const threshold = nodes.length > 1 ? (i / (nodes.length - 1)) * 0.85 : 0;
-                  node.dataset.active = self.progress >= threshold ? "true" : "false";
-                });
-              },
-            },
-          }
-        );
-      }
+    updateSpine();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
-      gsap.fromTo(
-        "[data-about-milestone]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: "[data-about-timeline]",
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-about-leadership]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: "[data-about-leadership-list]",
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const primaryRole = portfolioData.experience.roles[0];
@@ -183,7 +80,7 @@ export function AboutChronologySection() {
 
       <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Top Chapter Folio */}
-        <div data-about-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="02"
             label="About · Beyond the Title"
@@ -197,7 +94,7 @@ export function AboutChronologySection() {
           <div className="order-2 flex flex-col lg:order-1 lg:col-span-5 lg:border-r lg:border-[#1E293B] lg:pr-10 xl:pr-12">
             {/* Sub-header */}
             <div
-              data-about-reveal
+              data-reveal-item
               className="flex items-end justify-between gap-4 border-b border-[#1E293B] pb-5"
             >
               <div>
@@ -238,7 +135,7 @@ export function AboutChronologySection() {
                   return (
                     <li
                       key={edu.id}
-                      data-about-milestone
+                      data-reveal-item
                       onPointerMove={handleSpotlightMove}
                       className="editorial-card spotlight-surface group relative p-5 sm:p-6"
                     >
@@ -296,7 +193,7 @@ export function AboutChronologySection() {
 
           {/* RIGHT COLUMN (7 cols): Editorial Bio, Mindset Quote & University of Dhaka Leadership */}
           <div className="order-1 flex flex-col lg:order-2 lg:col-span-7 lg:pl-10 xl:pl-14">
-            <div data-about-reveal>
+            <div data-reveal-item>
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                   ✦
@@ -308,7 +205,6 @@ export function AboutChronologySection() {
               </div>
 
               <h2
-                ref={headlineRef}
                 id="about-heading"
                 className="mt-4 flex flex-col gap-1 border-b border-[#1E293B] pb-7 will-change-transform"
               >
@@ -322,7 +218,7 @@ export function AboutChronologySection() {
                 </span>
                 <span className="block overflow-hidden">
                   <span
-                    data-headline-line
+                    data-headline-line="1"
                     className="flex flex-wrap items-baseline gap-x-4"
                   >
                     <span className="font-editorial text-[clamp(2.8rem,6.4vw,5.1rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
@@ -337,7 +233,7 @@ export function AboutChronologySection() {
             </div>
 
             {/* Lead Editorial Statement */}
-            <div data-about-reveal className="mt-7 space-y-5">
+            <div data-reveal-item className="mt-7 space-y-5">
               <p className="font-editorial text-[clamp(1.45rem,2.3vw,1.95rem)] leading-[1.35] text-[#F3DEC4]">
                 I&apos;m{" "}
                 <span className="italic text-[#60A5FA]">
@@ -379,7 +275,7 @@ export function AboutChronologySection() {
 
             {/* Framed Editorial Philosophy Quote */}
             <blockquote
-              data-about-reveal
+              data-reveal-item
               className="mt-8 border border-[#1E293B] bg-[#111827] p-6 sm:p-7"
             >
               <div className="flex items-center justify-between gap-4 border-b border-[#1E293B] pb-3">
@@ -398,7 +294,7 @@ export function AboutChronologySection() {
             </blockquote>
 
             {/* University of Dhaka Leadership & Governance Ledger */}
-            <div data-about-leadership-list className="mt-10">
+            <div data-reveal-item-list className="mt-10">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] pb-3.5">
                 <div className="flex items-center gap-2">
                   <Users
@@ -420,7 +316,7 @@ export function AboutChronologySection() {
                   return (
                     <div
                       key={item.id}
-                      data-about-leadership
+                      data-reveal-item
                       className="group grid grid-cols-1 gap-2 py-5 transition-colors hover:bg-[#111827]/60 sm:grid-cols-[44px_1fr_auto] sm:items-start sm:gap-4 sm:px-3"
                     >
                       <span className="font-display text-xl leading-none font-black text-[#3B82F6]">

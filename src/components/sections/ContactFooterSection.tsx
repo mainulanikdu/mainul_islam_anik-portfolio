@@ -16,7 +16,7 @@ import { SectionFolio } from "@/components/layout/SectionFolio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { handleSpotlightMove } from "@/lib/spotlight";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
 
 export function ContactFooterSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -26,73 +26,7 @@ export function ContactFooterSection() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  // Strict-Mode-safe GSAP ScrollTrigger entrance
-  useEffect(() => {
-    registerGsapPlugins();
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-contact-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useSectionReveal(sectionRef);
 
   useEffect(() => {
     return () => {
@@ -156,7 +90,7 @@ export function ContactFooterSection() {
 
       <div className="relative z-10 mx-auto max-w-[1480px] px-5 pt-16 pb-12 sm:px-8 sm:pt-20 lg:px-12 lg:pt-24">
         {/* Top Chapter Folio */}
-        <div data-contact-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="07"
             label="Contact · The Final Word"
@@ -168,7 +102,7 @@ export function ContactFooterSection() {
         <div className="mt-10 grid grid-cols-1 border border-[#1E293B] bg-[#111827]/75 lg:mt-14 lg:grid-cols-12">
           {/* LEFT COLUMN (6 cols): Oversized CTA Headline, Status Badge & Prominent Resume PDF Button */}
           <div
-            data-contact-reveal
+            data-reveal-item
             className="flex flex-col justify-between border-b border-[#1E293B] p-6 sm:p-10 lg:col-span-6 lg:border-r lg:border-b-0 lg:p-12"
           >
             <div>
@@ -184,17 +118,17 @@ export function ContactFooterSection() {
               {/* Oversized Stacked Display + Italic Serif CTA Headline */}
               <h2 id="contact-heading" className="mt-7 flex flex-col gap-1">
                 <span className="block overflow-hidden">
-                  <span data-headline-line className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span data-headline-line="2" className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     {portfolioData.contact.headingLead}
                   </span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span data-headline-line className="font-editorial block text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                  <span data-headline-line="1" className="font-editorial block text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     {portfolioData.contact.headingItalic}
                   </span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span data-headline-line className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span data-headline-line="2" className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     {portfolioData.contact.headingEnd.replace(".", "")}
                     <span className="text-[#3B82F6]">.</span>
                   </span>
@@ -238,7 +172,7 @@ export function ContactFooterSection() {
 
           {/* RIGHT COLUMN (6 cols): FIND ME anywhere. Directory */}
           <div
-            data-contact-reveal
+            data-reveal-item
             className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:p-12"
           >
             <div>
@@ -452,7 +386,7 @@ export function ContactFooterSection() {
 
         {/* Bottom Anchor Strip */}
         <div
-          data-contact-reveal
+          data-reveal-item
           className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E293B] pt-6"
         >
           <span className="text-[10.5px] font-semibold tracking-[0.2em] text-[#94A3B8] uppercase">

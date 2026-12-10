@@ -151,7 +151,7 @@ export const portfolioData = {
     profileAlt: "Mainul Islam Anik — Key Account Manager & Business Development",
     resumeUrl: "/Mainul_Islam_Anik_Resume.pdf",
     resumeFilename: "Mainul_Islam_Anik_Resume.pdf",
-    statusBadge: "Available for Freelance & Product Builds",
+    statusBadge: "KEY ACCOUNT MANAGER · B2B TECH",
     availabilityNote: "Open for Partnerships · Reply < 24h",
     heroEyebrow: "Key Account Manager · Be-Up Tech Agency (Betopia Group) · Dhaka",
     heroBio:

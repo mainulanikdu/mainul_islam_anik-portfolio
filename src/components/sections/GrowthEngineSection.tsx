@@ -1,124 +1,19 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { SectionFolio } from "@/components/layout/SectionFolio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { handleSpotlightMove } from "@/lib/spotlight";
-import { gsap, registerGsapPlugins } from "@/lib/gsap";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
 
 export function GrowthEngineSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const { scrollTo } = useSmoothScroll();
 
-  useEffect(() => {
-    registerGsapPlugins();
-
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-folio-rule]",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-headline-line]",
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: "power4.out",
-          immediateRender: false,
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        "[data-growth-reveal]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-
-      // Subtle scroll-scrubbed headline depth on desktop
-      if (window.innerWidth >= 1024 && headlineRef.current) {
-        gsap.fromTo(
-          headlineRef.current,
-          { y: 18 },
-          {
-            y: -18,
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-      }
-
-      gsap.fromTo(
-        "[data-growth-pillar]",
-        { y: 40, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: "power3.out",
-          immediateRender: false,
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: "[data-growth-grid]",
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  useSectionReveal(sectionRef);
 
   const { stages, metrics, subtitle } = portfolioData.lifecycle;
 
@@ -139,7 +34,7 @@ export function GrowthEngineSection() {
 
       <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Chapter Folio */}
-        <div data-growth-reveal>
+        <div data-reveal-item>
           <SectionFolio
             chapter="03"
             label="Growth · Account Growth Engine"
@@ -149,7 +44,7 @@ export function GrowthEngineSection() {
 
         {/* Asymmetric Editorial Header + Commercial Metrics Ledger */}
         <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div data-growth-reveal className="lg:col-span-6">
+          <div data-reveal-item className="lg:col-span-6">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                 ✦
@@ -161,7 +56,6 @@ export function GrowthEngineSection() {
             </div>
 
             <h2
-              ref={headlineRef}
               id="growth-heading"
               className="mt-4 flex flex-col gap-1 will-change-transform"
             >
@@ -171,7 +65,7 @@ export function GrowthEngineSection() {
                 </span>
               </span>
               <span className="block overflow-hidden">
-                <span data-headline-line className="flex flex-wrap items-baseline gap-x-4">
+                <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
                   <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     Growth
                   </span>
@@ -183,7 +77,7 @@ export function GrowthEngineSection() {
             </h2>
           </div>
 
-          <div data-growth-reveal className="flex flex-col gap-6 lg:col-span-6">
+          <div data-reveal-item className="flex flex-col gap-6 lg:col-span-6">
             <p className="max-w-[58ch] text-[15.5px] leading-[1.75] text-[#94A3B8]">
               {subtitle}
             </p>
@@ -222,7 +116,7 @@ export function GrowthEngineSection() {
             return (
               <article
                 key={stage.step}
-                data-growth-pillar
+                data-reveal-item data-reveal-delay="2"
                 onPointerMove={handleSpotlightMove}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => setActiveIndex(idx)}
@@ -315,7 +209,7 @@ export function GrowthEngineSection() {
 
         {/* Bottom Lifecycle Continuity Strip */}
         <div
-          data-growth-reveal
+          data-reveal-item
           className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#1E293B] bg-[#111827]/70 px-5 py-4 sm:px-6"
         >
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
