@@ -33,7 +33,7 @@ export function GrowthEngineSection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -51,7 +51,7 @@ export function GrowthEngineSection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 85%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -71,7 +71,7 @@ export function GrowthEngineSection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -110,7 +110,7 @@ export function GrowthEngineSection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: "[data-growth-grid]",
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }

@@ -51,7 +51,7 @@ export function PracticeSection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -69,7 +69,7 @@ export function PracticeSection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 85%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -89,7 +89,7 @@ export function PracticeSection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }

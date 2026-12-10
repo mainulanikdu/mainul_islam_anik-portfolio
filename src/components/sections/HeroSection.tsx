@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
@@ -303,7 +304,7 @@ export function HeroSection() {
 
             <h1
               data-hero-back-type
-              className="font-display block text-[clamp(3.6rem,18.2vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]"
+              className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]"
             >
               STRATEGIST
             </h1>
@@ -312,7 +313,7 @@ export function HeroSection() {
 
         {/* z-[10]: Guaranteed-Visible Portrait Cutout with Electric Cobalt Studio Rim-Light Wrap */}
         <div
-          className="bottom-[66px] sm:bottom-[60px] lg:bottom-[52px]"
+          className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
             position: "absolute",
             left: "50%",
@@ -338,15 +339,14 @@ export function HeroSection() {
                   ref={cutoutFloatRef}
                   className="relative will-change-transform"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/profile-cutout.png?v=2"
+                  <Image
+                    src="/images/profile-cutout.png"
                     alt="Mainul Islam Anik"
                     width={682}
                     height={1024}
-                    loading="eager"
-                    decoding="sync"
-                    className="hero-cutout-mask block h-[70vh] max-h-[880px] min-h-[470px] w-auto max-w-none object-contain object-bottom sm:h-[78vh] lg:h-[88vh] lg:min-h-[650px]"
+                    priority
+                    sizes="(max-width: 1024px) 95vw, 55vw"
+                    className="hero-cutout-mask block h-[78vh] max-h-[880px] min-h-[520px] w-auto max-w-none object-contain object-bottom sm:h-[82vh] lg:h-[88vh] lg:min-h-[650px]"
                     style={{
                       filter:
                         "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
@@ -397,7 +397,7 @@ export function HeroSection() {
           <div className="flex justify-center lg:justify-end">
             <span
               id="hero-status-badge"
-              className="inline-flex items-center gap-2 border border-[#1E293B] bg-[#111827]/90 px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#F8FAFC] backdrop-blur-sm sm:text-[10.5px]"
+              className="inline-flex items-center gap-1.5 border border-[#1E293B] bg-[#111827]/90 px-2.5 py-0.5 text-[9px] font-semibold tracking-[0.1em] text-[#F8FAFC] backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-1 sm:text-[10.5px] sm:tracking-[0.12em]"
             >
               <span
                 aria-hidden="true"
@@ -628,7 +628,7 @@ export function HeroSection() {
               </span>
             </div>
 
-            {/* Center: 2-Column Action Bar on Mobile, Inline Center Cluster on Desktop */}
+            {/* Center: 2-Column Action Bar on Mobile (h-11 px-3 text-xs), Inline Center Cluster on Desktop */}
             <div className="grid w-full grid-cols-2 items-center gap-2.5 sm:flex sm:w-auto sm:items-center sm:justify-center sm:gap-6 lg:justify-self-center">
               <a
                 id="hero-explore-cta"
@@ -637,7 +637,7 @@ export function HeroSection() {
                   e.preventDefault();
                   scrollTo("#practice", -64);
                 }}
-                className="editorial-link inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 border border-[#1E293B] bg-[#111827] px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.14em] whitespace-nowrap text-[#F8FAFC] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA] sm:min-h-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]"
+                className="editorial-link inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 border border-[#1E293B] bg-[#111827] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#F8FAFC] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA] sm:h-auto sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]"
               >
                 <span>
                   Explore <span className="hidden sm:inline">Selected </span>
@@ -654,13 +654,15 @@ export function HeroSection() {
                   id="hero-resume-cta"
                   href={portfolioData.identity.resumeUrl}
                   download={portfolioData.identity.resumeFilename}
-                  className="group inline-flex min-h-[38px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#3B82F6] py-1.5 pr-2 pl-2 text-[9.5px] font-bold tracking-[0.13em] whitespace-nowrap text-white uppercase shadow-[0_8px_24px_-8px_rgba(59,130,246,0.65)] transition-all duration-200 hover:bg-[#60A5FA] hover:shadow-[0_12px_28px_-8px_rgba(96,165,250,0.75)] sm:min-h-0 sm:w-auto sm:gap-2.5 sm:pr-2.5 sm:text-[10.5px] sm:tracking-[0.16em]"
+                  className="group inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#3B82F6] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-white uppercase shadow-[0_8px_24px_-8px_rgba(59,130,246,0.65)] transition-all duration-200 hover:bg-[#60A5FA] hover:shadow-[0_12px_28px_-8px_rgba(96,165,250,0.75)] sm:h-auto sm:w-auto sm:gap-2.5 sm:py-1.5 sm:pr-2.5 sm:pl-2 sm:text-[10.5px] sm:tracking-[0.16em]"
                 >
-                  <span className="rounded-full bg-[#0B0F19]/35 px-1.5 py-0.5 text-[8.5px] font-bold tracking-[0.1em] text-[#F8FAFC] sm:px-2 sm:text-[9px]">
+                  <span className="hidden rounded-full bg-[#0B0F19]/35 px-2 py-0.5 text-[9px] font-bold tracking-[0.1em] text-[#F8FAFC] sm:inline-block">
                     PDF
                   </span>
-                  <span>Download Resume</span>
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0B0F19] text-[#60A5FA] transition-transform duration-200 group-hover:translate-y-0.5">
+                  <span className="sm:hidden">Resume PDF</span>
+                  <span className="hidden sm:inline">Download Resume</span>
+                  <Download className="h-3.5 w-3.5 shrink-0 sm:hidden" aria-hidden="true" />
+                  <span className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0B0F19] text-[#60A5FA] transition-transform duration-200 group-hover:translate-y-0.5 sm:flex">
                     <Download className="h-3 w-3" aria-hidden="true" />
                   </span>
                 </a>

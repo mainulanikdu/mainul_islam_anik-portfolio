@@ -31,7 +31,7 @@ export function AboutChronologySection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -49,7 +49,7 @@ export function AboutChronologySection() {
           clearProps: "transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 85%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -69,7 +69,7 @@ export function AboutChronologySection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: sectionEl,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -104,8 +104,8 @@ export function AboutChronologySection() {
             immediateRender: false,
             scrollTrigger: {
               trigger: "[data-about-timeline]",
-              start: "top 78%",
-              end: "bottom 65%",
+              start: "top 92%",
+              end: "bottom 70%",
               scrub: 0.5,
               onUpdate: (self) => {
                 const nodes = sectionEl.querySelectorAll<HTMLElement>("[data-timeline-node]");
@@ -133,7 +133,7 @@ export function AboutChronologySection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: "[data-about-timeline]",
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -153,7 +153,7 @@ export function AboutChronologySection() {
           clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: "[data-about-leadership-list]",
-            start: "top 88%",
+            start: "top 92%",
             once: true,
           },
         }

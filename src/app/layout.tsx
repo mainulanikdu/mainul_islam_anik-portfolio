@@ -38,6 +38,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mainulislamanik.vercel.app"),
   title: portfolioData.identity.metaTitle,
   description: portfolioData.identity.metaDescription,
   authors: [{ name: portfolioData.identity.fullName }],
@@ -55,8 +56,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: portfolioData.identity.metaTitle,
     description: portfolioData.identity.metaDescription,
+    url: "https://mainulislamanik.vercel.app",
+    siteName: "Mainul Islam Anik",
     type: "website",
     locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: portfolioData.identity.metaTitle,
+    description: portfolioData.identity.metaDescription,
   },
   robots: {
     index: true,
