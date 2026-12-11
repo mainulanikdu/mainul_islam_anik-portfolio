@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Refined Dark Blue — Midnight Navy & Electric Cobalt */
+  /* Refined Dark Blue — Midnight Navy, Electric Cobalt & Warm Editorial Ivory */
   --bg-canvas: #0B0F19;
   --bg-surface: #111827;
   --bg-surface-elevated: #161F33;
   --bg-cobalt-wash: rgba(59, 130, 246, 0.1);
 
   --accent-primary: #3B82F6;
-  --accent-hover: #60A5FA;
+  --accent-hover: #8BB8FF;
   --accent-deep: #1D4ED8;
   --accent-tint: rgba(59, 130, 246, 0.14);
   --accent-ring: rgba(59, 130, 246, 0.3);
 
-  --text-primary: #F8FAFC;
+  --text-primary: #EDE3D2;
   --text-cream: #F3DEC4;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-secondary: #B8B2A6;
+  --text-muted: #828B9E;
 
   --border-subtle: #1E293B;
   --border-strong: #334155;
@@ -91,9 +91,19 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 ::selection {
   background-color: rgba(59, 130, 246, 0.32);
-  color: #F8FAFC;
+  color: #F3DEC4;
 }
 
 /* Focus Accessibility */
@@ -121,7 +131,7 @@ body {
   text-transform: uppercase;
 }
 
-/* Ultra-Subtle Editorial Print Film Grain (0% CPU, static SVG noise at 0.03 opacity) */
+/* Ultra-Subtle Editorial Print Film Grain */
 .editorial-film-grain {
   position: fixed;
   inset: 0;
@@ -133,7 +143,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* Hide scrollbars cleanly for horizontal touch pill strips (iOS Safari safe) */
+/* Hide scrollbars cleanly for horizontal touch pill strips */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -149,7 +159,7 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Interactive Electric Cobalt Spotlight Surface / Border Sheen (Pointer-Tracked via CSS Vars) */
+/* Interactive Electric Cobalt Spotlight Surface / Border Sheen */
 .spotlight-surface {
   position: relative;
   --mouse-x: 50%;
@@ -178,7 +188,7 @@ body {
   }
 }
 
-/* Subtle Architectural Surface Card (Dark Blue Theme) */
+/* Subtle Architectural Surface Card */
 .editorial-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -253,12 +263,11 @@ body {
   animation: kinetic-marquee 34s linear infinite;
 }
 
-
-/* Bulletproof IntersectionObserver Section Opening & Staggered Reveals */
+/* Hero-Grade Editorial Section Opening & Blur-to-Sharp Staggered Reveals */
 [data-folio-rule] {
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
@@ -267,12 +276,19 @@ body {
 }
 
 [data-headline-line] {
-  transform: translateY(105%);
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(108%);
+  transition:
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity, filter;
 }
 
 [data-revealed="true"] [data-headline-line] {
+  opacity: 1;
+  filter: blur(0px);
   transform: translateY(0%);
 }
 
@@ -286,15 +302,18 @@ body {
 
 [data-reveal-item] {
   opacity: 0;
-  transform: translateY(32px);
+  filter: blur(3px);
+  transform: translateY(28px);
   transition:
     transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity, filter;
 }
 
 [data-revealed="true"] [data-reveal-item] {
   opacity: 1;
+  filter: blur(0px);
   transform: translateY(0);
 }
 
