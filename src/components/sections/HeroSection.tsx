@@ -72,12 +72,13 @@ export function HeroSection() {
       if (auraRef.current) {
         tl.fromTo(
           auraRef.current,
-          { scale: 0.84, autoAlpha: 0 },
+          { scale: 0.88, autoAlpha: 0 },
           {
             scale: 1,
             autoAlpha: 1,
-            duration: 0.95,
+            duration: 0.9,
             ease: "power3.out",
+            clearProps: "transform",
           },
           0.14
         );
@@ -86,12 +87,11 @@ export function HeroSection() {
       if (cutoutScaleRef.current) {
         tl.fromTo(
           cutoutScaleRef.current,
-          { y: 38, scale: 1.03, autoAlpha: 0 },
+          { y: 32, autoAlpha: 0 },
           {
             y: 0,
-            scale: 1,
             autoAlpha: 1,
-            duration: 0.95,
+            duration: 0.9,
             ease: "power3.out",
             clearProps: "transform",
           },
@@ -137,17 +137,7 @@ export function HeroSection() {
           0.66
         );
 
-      if (cutoutFloatRef.current) {
-        gsap.to(cutoutFloatRef.current, {
-          y: -6,
-          duration: 3.6,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-          delay: 1.0,
-        });
-      }
-
+      // Desktop-only scroll parallax
       if (window.innerWidth >= 1024 && bgScrollRef.current) {
         gsap.to(bgScrollRef.current, {
           y: 36,
@@ -161,9 +151,20 @@ export function HeroSection() {
         });
       }
 
-      // Multi-Plane 3D Cursor Tilt & Parallax
+      // Desktop-only 3D float + Multi-Plane 3D Cursor Tilt & Parallax (100% iOS Safari Safe)
       const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
       if (supportsFinePointer) {
+        if (cutoutFloatRef.current) {
+          gsap.to(cutoutFloatRef.current, {
+            y: -6,
+            duration: 3.6,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+            delay: 1.0,
+          });
+        }
+
         const quickPortraitX = cutoutTiltRef.current
           ? gsap.quickTo(cutoutTiltRef.current, "x", {
               duration: 0.65,
@@ -280,38 +281,6 @@ export function HeroSection() {
       aria-label="Hero Introduction"
       className="relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-x-clip border-b border-[#1E293B] bg-[#0B0F19]"
     >
-      {/* Clean Alpha + Subtle Studio 3D Depth Shadow (Preserves original studio lighting) */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
-      >
-        <defs>
-          <filter
-            id="hero-cutout-focus"
-            x="-15%"
-            y="-15%"
-            width="130%"
-            height="130%"
-            colorInterpolationFilters="sRGB"
-          >
-            {/* Strip <16% stray alpha dust */}
-            <feComponentTransfer in="SourceGraphic" result="clean">
-              <feFuncA type="linear" slope="1.35" intercept="-0.22" />
-            </feComponentTransfer>
-
-            {/* Cast deep 3D separation shadow onto the backdrop text */}
-            <feDropShadow
-              in="clean"
-              dx="0"
-              dy="14"
-              stdDeviation="22"
-              floodColor="#030712"
-              floodOpacity="0.82"
-            />
-          </filter>
-        </defs>
-      </svg>
-
       {/* Main Architectural Viewport Stage */}
       <div className="relative flex min-h-[calc(100svh-64px)] w-full flex-col justify-between overflow-hidden lg:h-[calc(100svh-64px)] lg:min-h-[670px] lg:max-h-[960px]">
         {/* Smooth Preload Curtain */}
@@ -334,7 +303,7 @@ export function HeroSection() {
         >
           <div
             ref={bgCursorRef}
-            className="inline-flex flex-col items-start will-change-transform"
+            className="inline-flex flex-col items-start"
           >
             <div className="overflow-hidden">
               <span
@@ -356,8 +325,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[4]: Editorial Focus Vignette + Focused Backlight BETWEEN Text & Portrait
-            Dims outer stage & text slightly while illuminating behind the subject's head/shoulders */}
+        {/* z-[4]: Editorial Focus Vignette BETWEEN Text & Portrait */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[4]"
@@ -367,35 +335,33 @@ export function HeroSection() {
           }}
         />
 
+        {/* z-[5]: Pure Radial-Gradient Electric Cobalt Backlight (Zero Heavy GPU Blur — iOS Safe) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center pb-14 lg:pb-16"
         >
           <div
             ref={auraRef}
-            className="relative flex items-center justify-center will-change-transform"
+            className="relative flex items-center justify-center"
           >
-            {/* Outer Soft Cobalt Studio Bloom */}
             <div
-              className="absolute h-[480px] w-[480px] rounded-full blur-3xl sm:h-[600px] sm:w-[600px] lg:h-[700px] lg:w-[700px]"
+              className="absolute h-[520px] w-[520px] rounded-full sm:h-[640px] sm:w-[640px] lg:h-[760px] lg:w-[760px]"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(59,130,246,0.34) 0%, rgba(29,78,216,0.14) 48%, transparent 74%)",
+                  "radial-gradient(circle, rgba(59,130,246,0.34) 0%, rgba(37,99,235,0.18) 38%, rgba(29,78,216,0.06) 62%, transparent 76%)",
               }}
             />
-
-            {/* Tight High-Intensity Key-Light Halo Right Behind Head & Shoulders */}
             <div
-              className="relative h-[280px] w-[280px] rounded-full blur-2xl sm:h-[360px] sm:w-[360px] lg:h-[430px] lg:w-[430px]"
+              className="relative h-[320px] w-[320px] rounded-full sm:h-[400px] sm:w-[400px] lg:h-[480px] lg:w-[480px]"
               style={{
                 background:
-                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.45) 0%, rgba(59,130,246,0.32) 45%, rgba(29,78,216,0.08) 78%, transparent 100%)",
+                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.42) 0%, rgba(59,130,246,0.28) 42%, rgba(29,78,216,0.08) 70%, transparent 100%)",
               }}
             />
           </div>
         </div>
 
-        {/* z-[10]: Commanding, Crisp Studio-Lit 3D Portrait Cutout */}
+        {/* z-[10]: Clean, Zero-Crash Studio Portrait Cutout */}
         <div
           className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
@@ -409,26 +375,10 @@ export function HeroSection() {
             pointerEvents: "none",
           }}
         >
-          <div
-            ref={cutoutScaleRef}
-            className="origin-bottom will-change-transform"
-          >
-            <div style={{ perspective: "1100px" }}>
-              <div
-                ref={cutoutTiltRef}
-                className="will-change-transform"
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                <div
-                  ref={cutoutFloatRef}
-                  className="relative will-change-transform"
-                  style={{
-                    WebkitMaskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.62) 88%, transparent 100%)",
-                    maskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.62) 88%, transparent 100%)",
-                  }}
-                >
+          <div ref={cutoutScaleRef} className="origin-bottom">
+            <div className="lg:[perspective:1100px]">
+              <div ref={cutoutTiltRef}>
+                <div ref={cutoutFloatRef} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={imgRef}
@@ -440,10 +390,6 @@ export function HeroSection() {
                     decoding="async"
                     onLoad={() => setImageReady(true)}
                     className="block h-[80vh] max-h-[920px] min-h-[530px] w-auto max-w-none object-contain object-bottom sm:h-[85vh] lg:h-[92vh] lg:min-h-[670px]"
-                    style={{
-                      filter:
-                        "brightness(1.02) contrast(1.05) saturate(1.04) url(#hero-cutout-focus)",
-                    }}
                   />
                 </div>
               </div>
@@ -451,13 +397,13 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Deep Atmospheric Lower-Stage Vignette Mist */}
+        {/* Deep Atmospheric Lower-Stage Vignette Mist (Replaces GPU-heavy CSS mask on iOS) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[170px] lg:h-[210px]"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[200px] lg:h-[230px]"
           style={{
             background:
-              "linear-gradient(to top, #0B0F19 0%, rgba(11,15,25,0.88) 28%, rgba(11,15,25,0.4) 62%, rgba(11,15,25,0) 100%)",
+              "linear-gradient(to top, #0B0F19 0%, #0B0F19 16%, rgba(11,15,25,0.86) 40%, rgba(11,15,25,0.38) 70%, rgba(11,15,25,0) 100%)",
           }}
         />
 
