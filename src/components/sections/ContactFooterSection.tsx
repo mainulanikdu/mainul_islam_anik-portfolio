@@ -114,7 +114,7 @@ export function ContactFooterSection() {
         CONNECT
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1480px] px-5 pt-16 pb-24 sm:px-8 sm:pt-20 sm:pb-14 lg:px-12 lg:pt-24">
+      <div className="relative z-10 mx-auto max-w-[1480px] px-5 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-10 lg:px-12 lg:pt-24">
         {/* Top Chapter Folio */}
         <div data-reveal-item>
           <SectionFolio
