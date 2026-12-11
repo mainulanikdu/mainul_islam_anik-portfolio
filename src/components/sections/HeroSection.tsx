@@ -20,9 +20,9 @@ export function HeroSection() {
   const [imageReady, setImageReady] = useState(false);
   const { scrollTo } = useSmoothScroll();
 
-  // Safety fallback so Hero entrance never waits more than 350ms if image is cached/slow
+  // Safety fallback so Hero entrance never waits more than 300ms
   useEffect(() => {
-    const timer = window.setTimeout(() => setImageReady(true), 350);
+    const timer = window.setTimeout(() => setImageReady(true), 300);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -41,7 +41,7 @@ export function HeroSection() {
         defaults: { ease: "power4.out" },
       });
 
-      // Step 1: Brief dark-navy curtain fade-out
+      // Step 1: Smooth dark-navy curtain fade-out
       if (curtainRef.current) {
         tl.to(
           curtainRef.current,
@@ -57,74 +57,74 @@ export function HeroSection() {
       // Step 2: Masked upward reveal of KEY ACCOUNT & STRATEGIST
       tl.fromTo(
         "[data-hero-back-type]",
-        { yPercent: 108, autoAlpha: 0 },
+        { yPercent: 105, autoAlpha: 0 },
         {
           yPercent: 0,
           autoAlpha: 1,
-          duration: 0.9,
+          duration: 0.85,
           stagger: 0.1,
-          clearProps: "opacity,visibility,transform",
+          clearProps: "transform",
         },
-        0.08
+        0.06
       );
 
       // Step 3: Centered Electric Cobalt spotlight bloom
       if (auraRef.current) {
         tl.fromTo(
           auraRef.current,
-          { scale: 0.82, autoAlpha: 0 },
+          { scale: 0.84, autoAlpha: 0 },
           {
             scale: 1,
             autoAlpha: 1,
-            duration: 1.0,
+            duration: 0.95,
             ease: "power3.out",
           },
-          0.16
+          0.14
         );
       }
 
-      // Step 4: Butter-smooth portrait upward glide & settle
+      // Step 4: Butter-smooth portrait upward glide (never clears opacity!)
       if (cutoutScaleRef.current) {
         tl.fromTo(
           cutoutScaleRef.current,
-          { y: 42, scale: 1.03, autoAlpha: 0 },
+          { y: 38, scale: 1.03, autoAlpha: 0 },
           {
             y: 0,
             scale: 1,
             autoAlpha: 1,
-            duration: 1.0,
+            duration: 0.95,
             ease: "power3.out",
-            clearProps: "opacity,visibility,transform",
+            clearProps: "transform",
           },
-          0.24
+          0.2
         );
       }
 
       // Step 5: Foreground identity, editorial corners & bottom anchor bar
       tl.fromTo(
         "[data-hero-front-identity]",
-        { y: 18, autoAlpha: 0 },
+        { y: 16, autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 0.65,
+          duration: 0.6,
           ease: "power3.out",
-          clearProps: "opacity,visibility,transform",
+          clearProps: "transform",
         },
-        0.52
+        0.48
       )
         .fromTo(
           "[data-hero-corner]",
-          { y: 16, autoAlpha: 0 },
+          { y: 14, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
-            duration: 0.6,
+            duration: 0.55,
             stagger: 0.08,
             ease: "power3.out",
-            clearProps: "opacity,visibility,transform",
+            clearProps: "transform",
           },
-          0.62
+          0.56
         )
         .fromTo(
           "[data-hero-anchor]",
@@ -132,11 +132,11 @@ export function HeroSection() {
           {
             y: 0,
             autoAlpha: 1,
-            duration: 0.5,
+            duration: 0.45,
             ease: "power3.out",
-            clearProps: "opacity,visibility,transform",
+            clearProps: "transform",
           },
-          0.74
+          0.66
         );
 
       // Gentle ambient breathing float on its own isolated wrapper
@@ -147,7 +147,7 @@ export function HeroSection() {
           ease: "sine.inOut",
           repeat: -1,
           yoyo: true,
-          delay: 1.1,
+          delay: 1.0,
         });
       }
 
@@ -240,7 +240,6 @@ export function HeroSection() {
           quickBgX?.(-nx * 7);
           quickBgY?.(-ny * 4);
 
-          // Tightened parallax so spotlight always stays centered behind head/shoulders
           quickAuraX?.(nx * 14);
           quickAuraY?.(ny * 10);
           quickAuraScale?.(1.03);
@@ -300,14 +299,14 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(80%_60%_at_50%_46%,rgba(29,78,216,0.16)_0%,rgba(11,15,25,0)_74%)]"
         />
 
-        {/* z-[1]: Strictly Centered Electric Cobalt Spotlight Disc (Flexbox Centered — Zero Transform Drift) */}
+        {/* z-[1]: Strictly Centered Electric Cobalt Spotlight Disc */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center pb-10 lg:pb-12"
         >
           <div
             ref={auraRef}
-            className="relative flex items-center justify-center opacity-0 will-change-transform"
+            className="relative flex items-center justify-center will-change-transform"
           >
             {/* Outer Soft Ambient Studio Halo */}
             <div
@@ -331,7 +330,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[2]: Giant KEY ACCOUNT / STRATEGIST Backdrop Display Typography (Masked Reveals) */}
+        {/* z-[2]: Giant KEY ACCOUNT / STRATEGIST Backdrop Display Typography */}
         <div
           ref={bgScrollRef}
           className="hero-type-anchor pointer-events-none absolute inset-x-0 top-12 z-[2] flex flex-col items-center px-3 select-none sm:top-10 lg:top-3"
@@ -343,7 +342,7 @@ export function HeroSection() {
             <div className="overflow-hidden">
               <span
                 data-hero-back-type
-                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4] opacity-0"
+                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4]"
               >
                 KEY ACCOUNT
               </span>
@@ -352,7 +351,7 @@ export function HeroSection() {
             <div className="overflow-hidden">
               <h1
                 data-hero-back-type
-                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4] opacity-0"
+                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]"
               >
                 STRATEGIST
               </h1>
@@ -360,7 +359,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[10]: Portrait Cutout with Clean Dual-Mask (Removes Stray Lower-Left Artifact) */}
+        {/* z-[10]: Portrait Cutout (Dual-Mask Applied to BOTH Image & Rim-Light Wrapper) */}
         <div
           className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
@@ -376,7 +375,7 @@ export function HeroSection() {
         >
           <div
             ref={cutoutScaleRef}
-            className="origin-bottom opacity-0 will-change-transform"
+            className="origin-bottom will-change-transform"
           >
             <div style={{ perspective: "1100px" }}>
               <div
@@ -387,6 +386,14 @@ export function HeroSection() {
                 <div
                   ref={cutoutFloatRef}
                   className="relative will-change-transform"
+                  style={{
+                    WebkitMaskImage:
+                      "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 26% 24% at 15% 78%, transparent 0%, transparent 56%, #000 84%)",
+                    maskImage:
+                      "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 26% 24% at 15% 78%, transparent 0%, transparent 56%, #000 84%)",
+                    WebkitMaskComposite: "source-in",
+                    maskComposite: "intersect",
+                  }}
                 >
                   <Image
                     src="/images/profile-cutout.png"
@@ -396,20 +403,14 @@ export function HeroSection() {
                     priority
                     onLoad={() => setImageReady(true)}
                     sizes="(max-width: 1024px) 95vw, 55vw"
-                    className="hero-cutout-mask block h-[78vh] max-h-[880px] min-h-[520px] w-auto max-w-none object-contain object-bottom sm:h-[82vh] lg:h-[88vh] lg:min-h-[650px]"
+                    className="block h-[78vh] max-h-[880px] min-h-[520px] w-auto max-w-none object-contain object-bottom sm:h-[82vh] lg:h-[88vh] lg:min-h-[650px]"
                     style={{
                       filter:
                         "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
-                      WebkitMaskImage:
-                        "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 22% 20% at 18% 82%, transparent 0%, transparent 48%, #000 86%)",
-                      maskImage:
-                        "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 22% 20% at 18% 82%, transparent 0%, transparent 48%, #000 86%)",
-                      WebkitMaskComposite: "source-in",
-                      maskComposite: "intersect",
                     }}
                   />
 
-                  {/* Subtle mix-blend-screen Studio Rim Light-Wrap clipped cleanly to the cutout silhouette */}
+                  {/* Subtle mix-blend-screen Studio Rim Light-Wrap */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 mix-blend-screen"
@@ -424,7 +425,7 @@ export function HeroSection() {
                       maskPosition: "bottom center",
                       WebkitMaskRepeat: "no-repeat",
                       maskRepeat: "no-repeat",
-                      opacity: 0.5,
+                      opacity: 0.45,
                     }}
                   />
                 </div>
@@ -443,7 +444,7 @@ export function HeroSection() {
           }}
         />
 
-        {/* z-[20]: Foreground Status Badge, Crisp Text-Shadowed Identity, Flanking Corners */}
+        {/* z-[20]: Foreground Status Badge, Identity, Flanking Corners */}
         <div className="relative z-[20] mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-between px-4 pt-3.5 pb-3 sm:px-8 lg:px-12 lg:pt-4 lg:pb-4">
           {/* Top-Right Subtle Availability Status Badge (Desktop Only) */}
           <div className="hidden justify-end lg:flex">
@@ -461,10 +462,10 @@ export function HeroSection() {
 
           {/* Lower Stage Overlay: Centered Identity + Desktop/Tablet Flanking Corners */}
           <div className="relative mt-auto flex w-full items-end justify-center pt-10">
-            {/* Mobile Floating z-30 Left Editorial Overlay (Over Left Shoulder/Torso) */}
+            {/* Mobile Floating z-30 Left Editorial Overlay */}
             <div
               data-hero-corner
-              className="pointer-events-none absolute bottom-[132px] left-0 z-30 flex max-w-[142px] flex-col items-start text-left opacity-0 md:hidden"
+              className="pointer-events-none absolute bottom-[132px] left-0 z-30 flex max-w-[142px] flex-col items-start text-left md:hidden"
               style={{
                 textShadow:
                   "0 2px 12px rgba(5, 8, 18, 0.95), 0 1px 3px rgba(5, 8, 18, 0.98)",
@@ -486,10 +487,10 @@ export function HeroSection() {
               </span>
             </div>
 
-            {/* Mobile Floating z-30 Right Editorial Overlay (Over Right Shoulder/Torso) */}
+            {/* Mobile Floating z-30 Right Editorial Overlay */}
             <div
               data-hero-corner
-              className="pointer-events-none absolute right-0 bottom-[132px] z-30 flex max-w-[152px] flex-col items-end text-right opacity-0 md:hidden"
+              className="pointer-events-none absolute right-0 bottom-[132px] z-30 flex max-w-[152px] flex-col items-end text-right md:hidden"
               style={{
                 textShadow:
                   "0 2px 12px rgba(5, 8, 18, 0.95), 0 1px 3px rgba(5, 8, 18, 0.98)",
@@ -512,7 +513,7 @@ export function HeroSection() {
             {/* Desktop/Tablet Bottom-Left Editorial Corner */}
             <div
               data-hero-corner
-              className="hidden max-w-[245px] flex-col items-start text-left opacity-0 md:absolute md:bottom-2 md:left-0 md:flex"
+              className="hidden max-w-[245px] flex-col items-start text-left md:absolute md:bottom-2 md:left-0 md:flex"
             >
               <span
                 aria-hidden="true"
@@ -562,7 +563,7 @@ export function HeroSection() {
             {/* Centered Foreground Identity Overlay */}
             <div
               data-hero-front-identity
-              className="pointer-events-none relative flex flex-col items-center pb-0 text-center opacity-0"
+              className="pointer-events-none relative flex flex-col items-center pb-0 text-center"
             >
               <div
                 className="flex items-center gap-3 text-[10.5px] font-bold tracking-[0.34em] text-[#F3DEC4] uppercase sm:text-[12px]"
@@ -607,7 +608,7 @@ export function HeroSection() {
             {/* Desktop/Tablet Bottom-Right Editorial Corner */}
             <div
               data-hero-corner
-              className="hidden max-w-[275px] flex-col items-end text-right opacity-0 md:absolute md:right-0 md:bottom-2 md:flex"
+              className="hidden max-w-[275px] flex-col items-end text-right md:absolute md:right-0 md:bottom-2 md:flex"
             >
               <span
                 aria-hidden="true"
@@ -666,10 +667,10 @@ export function HeroSection() {
         {/* z-[20]: Bottom Anchor Bar */}
         <div
           data-hero-anchor
-          className="relative z-[20] w-full shrink-0 border-t border-[#1E293B] bg-[#0B0F19] opacity-0"
+          className="relative z-[20] w-full shrink-0 border-t border-[#1E293B] bg-[#0B0F19]"
         >
           <div className="mx-auto max-w-[1480px] px-4 py-2.5 sm:px-8 lg:grid lg:min-h-[52px] lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 lg:px-12">
-            {/* Left: Chapter Index (Desktop / Tablet) */}
+            {/* Left: Chapter Index */}
             <div className="hidden shrink-0 items-center gap-2.5 justify-self-start whitespace-nowrap lg:flex">
               <span
                 aria-hidden="true"
