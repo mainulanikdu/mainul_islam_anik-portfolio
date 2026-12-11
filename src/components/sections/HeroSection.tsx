@@ -137,7 +137,6 @@ export function HeroSection() {
           0.66
         );
 
-      // Gentle ambient 3D breathing float
       if (cutoutFloatRef.current) {
         gsap.to(cutoutFloatRef.current, {
           y: -6,
@@ -149,7 +148,6 @@ export function HeroSection() {
         });
       }
 
-      // Subtle desktop scroll depth on giant backdrop text
       if (window.innerWidth >= 1024 && bgScrollRef.current) {
         gsap.to(bgScrollRef.current, {
           y: 36,
@@ -163,7 +161,7 @@ export function HeroSection() {
         });
       }
 
-      // Full Multi-Plane 3D Cursor Tilt & Parallax
+      // Multi-Plane 3D Cursor Tilt & Parallax
       const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
       if (supportsFinePointer) {
         const quickPortraitX = cutoutTiltRef.current
@@ -282,16 +280,34 @@ export function HeroSection() {
       aria-label="Hero Introduction"
       className="relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-x-clip border-b border-[#1E293B] bg-[#0B0F19]"
     >
-      {/* Hidden SVG Alpha-Cleanup Filter: strips faint <16% stray pixels without touching solid edges */}
+      {/* Clean Alpha + Subtle Studio 3D Depth Shadow (Preserves original studio lighting) */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute h-0 w-0 overflow-hidden"
       >
         <defs>
-          <filter id="hero-cutout-clean" colorInterpolationFilters="sRGB">
-            <feComponentTransfer>
+          <filter
+            id="hero-cutout-focus"
+            x="-15%"
+            y="-15%"
+            width="130%"
+            height="130%"
+            colorInterpolationFilters="sRGB"
+          >
+            {/* Strip <16% stray alpha dust */}
+            <feComponentTransfer in="SourceGraphic" result="clean">
               <feFuncA type="linear" slope="1.35" intercept="-0.22" />
             </feComponentTransfer>
+
+            {/* Cast deep 3D separation shadow onto the backdrop text */}
+            <feDropShadow
+              in="clean"
+              dx="0"
+              dy="14"
+              stdDeviation="22"
+              floodColor="#030712"
+              floodOpacity="0.82"
+            />
           </filter>
         </defs>
       </svg>
@@ -305,51 +321,11 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 z-[30] bg-[#0B0F19]"
         />
 
-        {/* z-[1]: Ambient Studio Wash */}
+        {/* z-[1]: Deep Studio Stage Wash */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(80%_60%_at_50%_46%,rgba(29,78,216,0.16)_0%,rgba(11,15,25,0)_74%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(65%_55%_at_50%_42%,rgba(37,99,235,0.22)_0%,rgba(11,15,25,0.95)_72%)]"
         />
-
-        {/* z-[1]: Strictly Centered Electric Cobalt Spotlight Disc + 3D Studio Key-Light Halo */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center pb-10 lg:pb-12"
-        >
-          <div
-            ref={auraRef}
-            className="relative flex items-center justify-center will-change-transform"
-          >
-            {/* Outer Soft Ambient Studio Halo */}
-            <div
-              className="absolute h-[460px] w-[460px] rounded-full sm:h-[580px] sm:w-[580px] lg:h-[680px] lg:w-[680px]"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(37,99,235,0.24) 0%, rgba(29,78,216,0.09) 46%, transparent 72%)",
-              }}
-            />
-
-            {/* Crisp Defined Circular Backlit Spotlight Disc */}
-            <div
-              className="relative h-[340px] w-[340px] rounded-full sm:h-[440px] sm:w-[440px] lg:h-[520px] lg:w-[520px]"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 42%, rgba(96,165,250,0.48) 0%, rgba(59,130,246,0.36) 44%, rgba(29,78,216,0.2) 74%, rgba(29,78,216,0.04) 100%)",
-                boxShadow:
-                  "0 0 115px 32px rgba(37,99,235,0.3), inset 0 0 65px rgba(147,197,253,0.18)",
-              }}
-            />
-
-            {/* Focused Inner Cobalt Rim-Backlight Behind Shoulders */}
-            <div
-              className="absolute h-[260px] w-[240px] translate-y-2 rounded-full blur-3xl sm:h-[340px] sm:w-[300px] lg:h-[400px] lg:w-[340px]"
-              style={{
-                background:
-                  "radial-gradient(ellipse at 50% 45%, rgba(96,165,250,0.42) 0%, rgba(59,130,246,0.2) 55%, transparent 80%)",
-              }}
-            />
-          </div>
-        </div>
 
         {/* z-[2]: Giant KEY ACCOUNT / STRATEGIST Backdrop Display Typography */}
         <div
@@ -363,7 +339,7 @@ export function HeroSection() {
             <div className="overflow-hidden">
               <span
                 data-hero-back-type
-                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4]"
+                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4]/85"
               >
                 KEY ACCOUNT
               </span>
@@ -372,7 +348,7 @@ export function HeroSection() {
             <div className="overflow-hidden">
               <h1
                 data-hero-back-type
-                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]"
+                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]/85"
               >
                 STRATEGIST
               </h1>
@@ -380,7 +356,46 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[10]: Direct Lossless 3D Portrait Cutout (Bypassed Next.js Image Cache + Clean Alpha) */}
+        {/* z-[4]: Editorial Focus Vignette + Focused Backlight BETWEEN Text & Portrait
+            Dims outer stage & text slightly while illuminating behind the subject's head/shoulders */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[4]"
+          style={{
+            background:
+              "radial-gradient(ellipse 46% 58% at 50% 44%, rgba(11,15,25,0) 0%, rgba(11,15,25,0.28) 54%, rgba(7,10,18,0.72) 100%)",
+          }}
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center pb-14 lg:pb-16"
+        >
+          <div
+            ref={auraRef}
+            className="relative flex items-center justify-center will-change-transform"
+          >
+            {/* Outer Soft Cobalt Studio Bloom */}
+            <div
+              className="absolute h-[480px] w-[480px] rounded-full blur-3xl sm:h-[600px] sm:w-[600px] lg:h-[700px] lg:w-[700px]"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(59,130,246,0.34) 0%, rgba(29,78,216,0.14) 48%, transparent 74%)",
+              }}
+            />
+
+            {/* Tight High-Intensity Key-Light Halo Right Behind Head & Shoulders */}
+            <div
+              className="relative h-[280px] w-[280px] rounded-full blur-2xl sm:h-[360px] sm:w-[360px] lg:h-[430px] lg:w-[430px]"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.45) 0%, rgba(59,130,246,0.32) 45%, rgba(29,78,216,0.08) 78%, transparent 100%)",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* z-[10]: Commanding, Crisp Studio-Lit 3D Portrait Cutout */}
         <div
           className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
@@ -409,9 +424,9 @@ export function HeroSection() {
                   className="relative will-change-transform"
                   style={{
                     WebkitMaskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
+                      "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.62) 88%, transparent 100%)",
                     maskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
+                      "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.62) 88%, transparent 100%)",
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -424,9 +439,10 @@ export function HeroSection() {
                     loading="eager"
                     decoding="async"
                     onLoad={() => setImageReady(true)}
-                    className="block h-[78vh] max-h-[880px] min-h-[520px] w-auto max-w-none object-contain object-bottom sm:h-[82vh] lg:h-[88vh] lg:min-h-[650px]"
+                    className="block h-[80vh] max-h-[920px] min-h-[530px] w-auto max-w-none object-contain object-bottom sm:h-[85vh] lg:h-[92vh] lg:min-h-[670px]"
                     style={{
-                      filter: "url(#hero-cutout-clean) saturate(1.03)",
+                      filter:
+                        "brightness(1.02) contrast(1.05) saturate(1.04) url(#hero-cutout-focus)",
                     }}
                   />
                 </div>
@@ -435,13 +451,13 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Trimmed 48px bottom seam mist directly above the Bottom Anchor Bar */}
+        {/* Deep Atmospheric Lower-Stage Vignette Mist */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[48px]"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[170px] lg:h-[210px]"
           style={{
             background:
-              "linear-gradient(to top, #0B0F19 0%, rgba(11,15,25,0.6) 48%, rgba(11,15,25,0) 100%)",
+              "linear-gradient(to top, #0B0F19 0%, rgba(11,15,25,0.88) 28%, rgba(11,15,25,0.4) 62%, rgba(11,15,25,0) 100%)",
           }}
         />
 
