@@ -453,4 +453,14 @@ export function ContactFooterSection() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-5 bottom-5 z-[110] flex items-center gap-2.5 border border-[#3B82F
+          className="fixed right-5 bottom-5 z-[110] flex items-center gap-2.5 border border-[#3B82F6]/60 bg-[#0D1322] px-4 py-3 text-xs font-semibold tracking-[0.1em] text-[#EDE3D2] shadow-[0_16px_40px_-10px_rgba(0,0,0,0.85)]"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3B82F6] text-white">
+            <Check className="h-3 w-3" />
+          </span>
+          <span>{toastMessage}</span>
+        </div>
+      )}
+    </footer>
+  );
+}
