@@ -83,7 +83,7 @@ export function HeroSection() {
         );
       }
 
-      // Step 4: Butter-smooth portrait upward glide (never clears opacity!)
+      // Step 4: Butter-smooth portrait upward glide
       if (cutoutScaleRef.current) {
         tl.fromTo(
           cutoutScaleRef.current,
@@ -359,7 +359,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[10]: Portrait Cutout (Dual-Mask Applied to BOTH Image & Rim-Light Wrapper) */}
+        {/* z-[10]: Clean Portrait Cutout (Smooth Bottom Fade Only — Zero Arm Clipping) */}
         <div
           className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
@@ -405,25 +405,6 @@ export function HeroSection() {
                     style={{
                       filter:
                         "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
-                    }}
-                  />
-
-                  {/* Subtle mix-blend-screen Studio Rim Light-Wrap */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 mix-blend-screen"
-                    style={{
-                      background:
-                        "radial-gradient(ellipse 68% 62% at 50% 42%, transparent 56%, rgba(96,165,250,0.22) 86%, rgba(59,130,246,0.34) 100%)",
-                      WebkitMaskImage: "url(/images/profile-cutout.png?v=2)",
-                      maskImage: "url(/images/profile-cutout.png?v=2)",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                      WebkitMaskPosition: "bottom center",
-                      maskPosition: "bottom center",
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      opacity: 0.45,
                     }}
                   />
                 </div>
