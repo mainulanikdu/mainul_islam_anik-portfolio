@@ -17,7 +17,7 @@ import { handleSpotlightMove } from "@/lib/spotlight";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { gsap } from "@/lib/gsap";
 
-const AUTO_FLIP_MS = 5000;
+const AUTO_FLIP_MS = 1000;
 const FLIP_DURATION_MS = 560;
 
 export function PracticeSection() {
