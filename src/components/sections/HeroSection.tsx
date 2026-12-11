@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
@@ -17,11 +16,15 @@ export function HeroSection() {
   const cutoutScaleRef = useRef<HTMLDivElement | null>(null);
   const cutoutTiltRef = useRef<HTMLDivElement | null>(null);
   const cutoutFloatRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imageReady, setImageReady] = useState(false);
   const { scrollTo } = useSmoothScroll();
 
-  // Safety fallback so Hero entrance never waits more than 300ms
   useEffect(() => {
+    if (imgRef.current?.complete) {
+      setImageReady(true);
+      return;
+    }
     const timer = window.setTimeout(() => setImageReady(true), 300);
     return () => window.clearTimeout(timer);
   }, []);
@@ -41,7 +44,6 @@ export function HeroSection() {
         defaults: { ease: "power4.out" },
       });
 
-      // Step 1: Smooth dark-navy curtain fade-out
       if (curtainRef.current) {
         tl.to(
           curtainRef.current,
@@ -54,7 +56,6 @@ export function HeroSection() {
         );
       }
 
-      // Step 2: Masked upward reveal of KEY ACCOUNT & STRATEGIST
       tl.fromTo(
         "[data-hero-back-type]",
         { yPercent: 105, autoAlpha: 0 },
@@ -68,7 +69,6 @@ export function HeroSection() {
         0.06
       );
 
-      // Step 3: Centered Electric Cobalt spotlight bloom
       if (auraRef.current) {
         tl.fromTo(
           auraRef.current,
@@ -83,7 +83,6 @@ export function HeroSection() {
         );
       }
 
-      // Step 4: Butter-smooth portrait upward glide
       if (cutoutScaleRef.current) {
         tl.fromTo(
           cutoutScaleRef.current,
@@ -100,7 +99,6 @@ export function HeroSection() {
         );
       }
 
-      // Step 5: Foreground identity, editorial corners & bottom anchor bar
       tl.fromTo(
         "[data-hero-front-identity]",
         { y: 16, autoAlpha: 0 },
@@ -139,10 +137,10 @@ export function HeroSection() {
           0.66
         );
 
-      // Gentle ambient breathing float on its own isolated wrapper
+      // Gentle ambient 3D breathing float
       if (cutoutFloatRef.current) {
         gsap.to(cutoutFloatRef.current, {
-          y: -5,
+          y: -6,
           duration: 3.6,
           ease: "sine.inOut",
           repeat: -1,
@@ -165,7 +163,7 @@ export function HeroSection() {
         });
       }
 
-      // Tight, centered 3D cursor parallax via gsap.quickTo
+      // Full Multi-Plane 3D Cursor Tilt & Parallax
       const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
       if (supportsFinePointer) {
         const quickPortraitX = cutoutTiltRef.current
@@ -232,17 +230,17 @@ export function HeroSection() {
           const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
           const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
 
-          quickPortraitX?.(nx * 12);
-          quickPortraitY?.(ny * 7);
-          quickPortraitRotY?.(nx * 1.8);
-          quickPortraitRotX?.(-ny * 1.8);
+          quickPortraitX?.(nx * 14);
+          quickPortraitY?.(ny * 8);
+          quickPortraitRotY?.(nx * 2.4);
+          quickPortraitRotX?.(-ny * 2.2);
 
-          quickBgX?.(-nx * 7);
-          quickBgY?.(-ny * 4);
+          quickBgX?.(-nx * 8);
+          quickBgY?.(-ny * 5);
 
           quickAuraX?.(nx * 14);
           quickAuraY?.(ny * 10);
-          quickAuraScale?.(1.03);
+          quickAuraScale?.(1.04);
         };
 
         const onPointerLeave = () => {
@@ -284,6 +282,20 @@ export function HeroSection() {
       aria-label="Hero Introduction"
       className="relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-x-clip border-b border-[#1E293B] bg-[#0B0F19]"
     >
+      {/* Hidden SVG Alpha-Cleanup Filter: strips faint <16% stray pixels without touching solid edges */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+      >
+        <defs>
+          <filter id="hero-cutout-clean" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="1.35" intercept="-0.22" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+
       {/* Main Architectural Viewport Stage */}
       <div className="relative flex min-h-[calc(100svh-64px)] w-full flex-col justify-between overflow-hidden lg:h-[calc(100svh-64px)] lg:min-h-[670px] lg:max-h-[960px]">
         {/* Smooth Preload Curtain */}
@@ -299,7 +311,7 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(80%_60%_at_50%_46%,rgba(29,78,216,0.16)_0%,rgba(11,15,25,0)_74%)]"
         />
 
-        {/* z-[1]: Strictly Centered Electric Cobalt Spotlight Disc */}
+        {/* z-[1]: Strictly Centered Electric Cobalt Spotlight Disc + 3D Studio Key-Light Halo */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center pb-10 lg:pb-12"
@@ -313,7 +325,7 @@ export function HeroSection() {
               className="absolute h-[460px] w-[460px] rounded-full sm:h-[580px] sm:w-[580px] lg:h-[680px] lg:w-[680px]"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(29,78,216,0.08) 46%, transparent 72%)",
+                  "radial-gradient(circle, rgba(37,99,235,0.24) 0%, rgba(29,78,216,0.09) 46%, transparent 72%)",
               }}
             />
 
@@ -322,9 +334,18 @@ export function HeroSection() {
               className="relative h-[340px] w-[340px] rounded-full sm:h-[440px] sm:w-[440px] lg:h-[520px] lg:w-[520px]"
               style={{
                 background:
-                  "radial-gradient(circle at 50% 42%, rgba(59,130,246,0.52) 0%, rgba(37,99,235,0.34) 46%, rgba(29,78,216,0.2) 74%, rgba(29,78,216,0.04) 100%)",
+                  "radial-gradient(circle at 50% 42%, rgba(96,165,250,0.48) 0%, rgba(59,130,246,0.36) 44%, rgba(29,78,216,0.2) 74%, rgba(29,78,216,0.04) 100%)",
                 boxShadow:
-                  "0 0 110px 30px rgba(37,99,235,0.28), inset 0 0 60px rgba(96,165,250,0.14)",
+                  "0 0 115px 32px rgba(37,99,235,0.3), inset 0 0 65px rgba(147,197,253,0.18)",
+              }}
+            />
+
+            {/* Focused Inner Cobalt Rim-Backlight Behind Shoulders */}
+            <div
+              className="absolute h-[260px] w-[240px] translate-y-2 rounded-full blur-3xl sm:h-[340px] sm:w-[300px] lg:h-[400px] lg:w-[340px]"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 45%, rgba(96,165,250,0.42) 0%, rgba(59,130,246,0.2) 55%, transparent 80%)",
               }}
             />
           </div>
@@ -359,7 +380,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[10]: Clean Portrait Cutout (Smooth Bottom Fade Only — Zero Arm Clipping) */}
+        {/* z-[10]: Direct Lossless 3D Portrait Cutout (Bypassed Next.js Image Cache + Clean Alpha) */}
         <div
           className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
           style={{
@@ -393,18 +414,19 @@ export function HeroSection() {
                       "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
                   }}
                 >
-                  <Image
-                    src="/images/profile-cutout.png"
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    ref={imgRef}
+                    src="/images/profile-cutout.png?v=4"
                     alt="Mainul Islam Anik"
                     width={682}
                     height={1024}
-                    priority
+                    loading="eager"
+                    decoding="async"
                     onLoad={() => setImageReady(true)}
-                    sizes="(max-width: 1024px) 95vw, 55vw"
                     className="block h-[78vh] max-h-[880px] min-h-[520px] w-auto max-w-none object-contain object-bottom sm:h-[82vh] lg:h-[88vh] lg:min-h-[650px]"
                     style={{
-                      filter:
-                        "saturate(1.04) drop-shadow(0 0 22px rgba(59,130,246,0.34)) drop-shadow(0 -2px 8px rgba(96,165,250,0.26))",
+                      filter: "url(#hero-cutout-clean) saturate(1.03)",
                     }}
                   />
                 </div>
