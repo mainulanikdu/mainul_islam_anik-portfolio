@@ -388,11 +388,9 @@ export function HeroSection() {
                   className="relative will-change-transform"
                   style={{
                     WebkitMaskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 26% 24% at 15% 78%, transparent 0%, transparent 56%, #000 84%)",
+                      "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
                     maskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%), radial-gradient(ellipse 26% 24% at 15% 78%, transparent 0%, transparent 56%, #000 84%)",
-                    WebkitMaskComposite: "source-in",
-                    maskComposite: "intersect",
+                      "linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)",
                   }}
                 >
                   <Image
