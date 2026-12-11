@@ -70,7 +70,7 @@ export function ContactFooterSection() {
       ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative overflow-x-clip bg-[#0B0F19] text-[#F8FAFC]"
+      className="relative overflow-x-clip bg-[#0B0F19] text-[#EDE3D2]"
     >
       {/* Subtle Concentric Orbital Rings & Giant CONNECT Watermark */}
       <div
@@ -107,7 +107,7 @@ export function ContactFooterSection() {
           >
             <div>
               {/* Availability Status Badge */}
-              <div className="inline-flex items-center gap-2 border border-[#1E293B] bg-[#0B0F19] px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-[#F8FAFC] uppercase">
+              <div className="inline-flex items-center gap-2 border border-[#1E293B] bg-[#0B0F19] px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-[#EDE3D2] uppercase">
                 <span
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-[#3B82F6] shadow-[0_0_8px_rgba(59,130,246,0.95)]"
@@ -118,36 +118,45 @@ export function ContactFooterSection() {
               {/* Oversized Stacked Display + Italic Serif CTA Headline */}
               <h2 id="contact-heading" className="mt-7 flex flex-col gap-1">
                 <span className="block overflow-hidden">
-                  <span data-headline-line="2" className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span
+                    data-headline-line="2"
+                    className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]"
+                  >
                     {portfolioData.contact.headingLead}
                   </span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span data-headline-line="1" className="font-editorial block text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                  <span
+                    data-headline-line="1"
+                    className="font-editorial block text-[clamp(3.1rem,6.8vw,5.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#8BB8FF]"
+                  >
                     {portfolioData.contact.headingItalic}
                   </span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span data-headline-line="2" className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span
+                    data-headline-line="2"
+                    className="font-display block text-[clamp(3.6rem,8.4vw,6.8rem)] leading-[0.88] font-black tracking-[-0.02em] text-[#F3DEC4]"
+                  >
                     {portfolioData.contact.headingEnd.replace(".", "")}
                     <span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
               </h2>
 
-              <p className="mt-6 max-w-[48ch] text-[15px] leading-[1.75] text-[#94A3B8]">
+              <p className="mt-6 max-w-[48ch] text-[15px] leading-[1.75] text-[#B8B2A6]">
                 {portfolioData.contact.subtitle}
               </p>
             </div>
 
-            {/* Prominent PDF Resume CTA + Direct Email Launch (Full-width on mobile, Magnetic on desktop) */}
+            {/* Prominent PDF Resume CTA + Direct Email Launch */}
             <div className="mt-9 flex flex-col gap-3 border-t border-[#1E293B] pt-7 sm:flex-row sm:flex-wrap sm:items-center">
               <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
                 <a
                   id="contact-resume-btn"
                   href={portfolioData.identity.resumeUrl}
                   download={portfolioData.identity.resumeFilename}
-                  className="group inline-flex min-h-[48px] w-full items-center justify-center gap-3 bg-[#3B82F6] px-6 text-[11.5px] font-bold tracking-[0.16em] text-white uppercase shadow-[0_12px_28px_-10px_rgba(59,130,246,0.68)] transition-all duration-200 hover:bg-[#60A5FA] sm:w-auto"
+                  className="group inline-flex min-h-[48px] w-full items-center justify-center gap-3 bg-[#3B82F6] px-6 text-[11.5px] font-bold tracking-[0.16em] text-[#F8FAFC] uppercase shadow-[0_12px_28px_-10px_rgba(59,130,246,0.68)] transition-all duration-200 hover:bg-[#60A5FA] sm:w-auto"
                 >
                   <Download
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
@@ -160,7 +169,7 @@ export function ContactFooterSection() {
               <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
                 <a
                   href={`mailto:${portfolioData.contact.email}`}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#1E293B] bg-[#0B0F19] px-5 text-[11px] font-bold tracking-[0.16em] text-[#F8FAFC] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA] sm:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#1E293B] bg-[#0B0F19] px-5 text-[11px] font-bold tracking-[0.16em] text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF] sm:w-auto"
                 >
                   <Mail className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
                   <span>Let&apos;s Talk</span>
@@ -181,11 +190,11 @@ export function ContactFooterSection() {
                   <span className="font-display text-[clamp(2.3rem,3.8vw,3.3rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
                     FIND ME
                   </span>
-                  <span className="font-editorial text-[clamp(2rem,3.3vw,2.9rem)] leading-[0.88] font-light italic text-[#93B4E8]">
+                  <span className="font-editorial text-[clamp(2rem,3.3vw,2.9rem)] leading-[0.88] font-light italic text-[#8BB8FF]">
                     anywhere.
                   </span>
                 </h3>
-                <span className="folio-label text-[#64748B]">
+                <span className="folio-label text-[#8E887E]">
                   {portfolioData.identity.availabilityNote}
                 </span>
               </div>
@@ -197,17 +206,17 @@ export function ContactFooterSection() {
                   onPointerMove={handleSpotlightMove}
                   className="spotlight-surface group flex flex-wrap items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
                 >
-                  <div className="relative z-10 flex items-start gap-4">
-                    <span className="font-mono text-xs font-bold text-[#3B82F6]">
+                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
                       01
                     </span>
-                    <div>
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
                         Direct Email
                       </span>
                       <a
                         href={`mailto:${portfolioData.contact.email}`}
-                        className="mt-1 block break-all text-[14.5px] font-semibold text-[#F8FAFC] transition-colors hover:text-[#60A5FA] sm:text-[15px]"
+                        className="mt-1 block truncate text-[13.5px] font-semibold text-[#EDE3D2] transition-colors hover:text-[#8BB8FF] sm:text-[15px]"
                       >
                         {portfolioData.contact.email}
                       </a>
@@ -224,10 +233,10 @@ export function ContactFooterSection() {
                         "Email address"
                       )
                     }
-                    className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 border px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase transition-all ${
+                    className={`relative z-10 inline-flex min-h-[38px] shrink-0 items-center gap-1.5 border px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase transition-all ${
                       copiedKey === "email"
                         ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                        : "border-[#1E293B] bg-[#0B0F19] text-[#F8FAFC] hover:border-[#3B82F6] hover:text-[#60A5FA]"
+                        : "border-[#1E293B] bg-[#0B0F19] text-[#EDE3D2] hover:border-[#3B82F6] hover:text-[#8BB8FF]"
                     }`}
                   >
                     {copiedKey === "email" ? (
@@ -249,27 +258,27 @@ export function ContactFooterSection() {
                   onPointerMove={handleSpotlightMove}
                   className="spotlight-surface group flex flex-wrap items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
                 >
-                  <div className="relative z-10 flex items-start gap-4">
-                    <span className="font-mono text-xs font-bold text-[#3B82F6]">
+                  <div className="relative z-10 flex min-w-0 items-start gap-3.5 sm:gap-4">
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
                       02
                     </span>
-                    <div>
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
                         WhatsApp Direct
                       </span>
                       <a
                         href={portfolioData.contact.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#F8FAFC] transition-colors hover:text-[#60A5FA]"
+                        className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap text-[#EDE3D2] transition-colors hover:text-[#8BB8FF] sm:text-[15px]"
                       >
                         <span>{portfolioData.contact.phoneDisplay}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#3B82F6]" />
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
                       </a>
                     </div>
                   </div>
 
-                  <div className="relative z-10 flex items-center gap-2">
+                  <div className="relative z-10 flex shrink-0 items-center gap-2">
                     <button
                       id="contact-copy-whatsapp-btn"
                       type="button"
@@ -283,7 +292,7 @@ export function ContactFooterSection() {
                       className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-2 text-[10px] font-bold tracking-[0.16em] uppercase transition-all ${
                         copiedKey === "whatsapp"
                           ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                          : "border-[#1E293B] bg-[#0B0F19] text-[#94A3B8] hover:border-[#3B82F6] hover:text-[#F8FAFC]"
+                          : "border-[#1E293B] bg-[#0B0F19] text-[#B8B2A6] hover:border-[#3B82F6] hover:text-[#EDE3D2]"
                       }`}
                     >
                       {copiedKey === "whatsapp" ? (
@@ -303,7 +312,7 @@ export function ContactFooterSection() {
                       href={portfolioData.contact.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#3B82F6]/45 bg-[#3B82F6]/15 px-3 py-2 text-[10px] font-bold tracking-[0.16em] text-[#F8FAFC] uppercase transition-colors hover:bg-[#3B82F6]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#3B82F6]/45 bg-[#3B82F6]/15 px-3 py-2 text-[10px] font-bold tracking-[0.16em] text-[#EDE3D2] uppercase transition-colors hover:bg-[#3B82F6] hover:text-white"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       <span>Chat</span>
@@ -317,22 +326,22 @@ export function ContactFooterSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex items-center justify-between gap-4 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
+                  className="spotlight-surface group flex items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
                 >
-                  <div className="relative z-10 flex items-start gap-4">
-                    <span className="font-mono text-xs font-bold text-[#3B82F6]">
+                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
                       03
                     </span>
-                    <div>
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
                         LinkedIn
                       </span>
-                      <span className="mt-1 block break-all text-[14.5px] font-semibold text-[#F8FAFC] transition-colors group-hover:text-[#60A5FA] sm:text-[15px]">
+                      <span className="mt-1 block truncate text-[13.5px] font-semibold text-[#EDE3D2] transition-colors group-hover:text-[#8BB8FF] sm:text-[15px]">
                         {portfolioData.contact.linkedinDisplay}
                       </span>
                     </div>
                   </div>
-                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#64748B] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#60A5FA]" />
+                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#8E887E] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#8BB8FF]" />
                 </a>
 
                 {/* 04: GitHub */}
@@ -341,41 +350,41 @@ export function ContactFooterSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex items-center justify-between gap-4 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
+                  className="spotlight-surface group flex items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 hover:pl-4"
                 >
-                  <div className="relative z-10 flex items-start gap-4">
-                    <span className="font-mono text-xs font-bold text-[#3B82F6]">
+                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
                       04
                     </span>
-                    <div>
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
                         GitHub
                       </span>
-                      <span className="mt-1 block break-all text-[14.5px] font-semibold text-[#F8FAFC] transition-colors group-hover:text-[#60A5FA] sm:text-[15px]">
+                      <span className="mt-1 block truncate text-[13.5px] font-semibold text-[#EDE3D2] transition-colors group-hover:text-[#8BB8FF] sm:text-[15px]">
                         {portfolioData.contact.githubDisplay}
                       </span>
                     </div>
                   </div>
-                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#64748B] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#60A5FA]" />
+                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#8E887E] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#8BB8FF]" />
                 </a>
 
                 {/* 05: Location */}
                 <div className="flex items-center justify-between gap-4 px-2 py-5">
-                  <div className="flex items-start gap-4">
-                    <span className="font-mono text-xs font-bold text-[#3B82F6]">
+                  <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
                       05
                     </span>
-                    <div>
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
                         Base Location
                       </span>
-                      <span className="mt-1 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#CBD5E1] sm:text-[15px]">
+                      <span className="mt-1 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#D6CFC2] sm:text-[15px]">
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
                         <span>{portfolioData.contact.location}</span>
                       </span>
                     </div>
                   </div>
-                  <span className="folio-label shrink-0 text-[#64748B]">
+                  <span className="folio-label shrink-0 text-[#8E887E]">
                     GMT+6
                   </span>
                 </div>
@@ -389,12 +398,12 @@ export function ContactFooterSection() {
           data-reveal-item
           className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E293B] pt-6"
         >
-          <span className="text-[10.5px] font-semibold tracking-[0.2em] text-[#94A3B8] uppercase">
+          <span className="text-[10.5px] font-semibold tracking-[0.2em] text-[#B8B2A6] uppercase">
             © 2026 {portfolioData.identity.brandName}
           </span>
 
-          <div className="flex flex-wrap items-center gap-4 text-[10.5px] font-semibold tracking-[0.16em] text-[#64748B] uppercase">
-            <span className="inline-flex items-center gap-1.5 text-[#94A3B8]">
+          <div className="flex flex-wrap items-center gap-4 text-[10.5px] font-semibold tracking-[0.16em] text-[#8E887E] uppercase">
+            <span className="inline-flex items-center gap-1.5 text-[#B8B2A6]">
               <MapPin className="h-3.5 w-3.5 text-[#3B82F6]" />
               <span>{portfolioData.identity.cityShort}</span>
             </span>
@@ -410,7 +419,7 @@ export function ContactFooterSection() {
                   "Email address"
                 )
               }
-              className="transition-colors hover:text-[#60A5FA]"
+              className="transition-colors hover:text-[#8BB8FF]"
             >
               {copiedKey === "footer-email" ? "Email Copied ✓" : "Copy Email"}
             </button>
@@ -421,7 +430,7 @@ export function ContactFooterSection() {
               href={portfolioData.contact.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-[#60A5FA]"
+              className="transition-colors hover:text-[#8BB8FF]"
             >
               WhatsApp ↗
             </a>
@@ -431,7 +440,7 @@ export function ContactFooterSection() {
             id="footer-back-to-top"
             type="button"
             onClick={() => scrollTo(0, 0)}
-            className="group inline-flex items-center gap-2 border border-[#1E293B] bg-[#111827] px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-[#F8FAFC] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#60A5FA]"
+            className="group inline-flex items-center gap-2 border border-[#1E293B] bg-[#111827] px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF]"
           >
             <ArrowUp className="h-3.5 w-3.5 text-[#3B82F6] transition-transform duration-200 group-hover:-translate-y-0.5" />
             <span>Back to Top</span>
@@ -444,14 +453,4 @@ export function ContactFooterSection() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-5 bottom-5 z-[110] flex items-center gap-2.5 border border-[#3B82F6]/60 bg-[#0D1322] px-4 py-3 text-xs font-semibold tracking-[0.1em] text-[#F8FAFC] shadow-[0_16px_40px_-10px_rgba(0,0,0,0.85)]"
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3B82F6] text-white">
-            <Check className="h-3 w-3" />
-          </span>
-          <span>{toastMessage}</span>
-        </div>
-      )}
-    </footer>
-  );
-}
+          className="fixed right-5 bottom-5 z-[110] flex items-center gap-2.5 border border-[#3B82F
