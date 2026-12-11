@@ -22,13 +22,14 @@ export function PracticeSection() {
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const modalCardRef = useRef<HTMLDivElement | null>(null);
   const cardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const slideDirRef = useRef<1 | -1>(1);
-  const prevIndexRef = useRef<number>(0);
-  const hasInteractedRef = useRef<boolean>(false);
+  const flipDirRef = useRef<1 | -1>(1);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
   const didSwipeRef = useRef<boolean>(false);
+  const isAnimatingRef = useRef<boolean>(false);
+
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [flippingIndex, setFlippingIndex] = useState<number | null>(null);
   const [selectedProject, setSelectedProject] =
     useState<PracticeShowcase | null>(null);
 
@@ -37,52 +38,74 @@ export function PracticeSection() {
 
   useSectionReveal(sectionRef);
 
-  // Crisp 3D slide-in transition on activeIndex change
-  useEffect(() => {
-    if (!hasInteractedRef.current) {
-      prevIndexRef.current = activeIndex;
-      return;
+  // 3D Calendar Page-Flip Transition
+  const triggerCalendarFlip = (nextIdx: number, dir: 1 | -1) => {
+    if (nextIdx === activeIndex || isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
+    flipDirRef.current = dir;
+
+    const currentEl = cardInnerRefs.current[activeIndex];
+    const nextEl = cardInnerRefs.current[nextIdx];
+
+    if (dir === 1 && currentEl) {
+      // NEXT: Current page flips UP & BACK like a desk calendar
+      setFlippingIndex(activeIndex);
+      gsap.fromTo(
+        currentEl,
+        {
+          rotateX: 0,
+          y: 0,
+          opacity: 1,
+          transformOrigin: "top center",
+        },
+        {
+          rotateX: 102,
+          y: -14,
+          opacity: 0,
+          duration: 0.52,
+          ease: "power3.inOut",
+          onComplete: () => {
+            gsap.set(currentEl, { clearProps: "transform,opacity" });
+            setFlippingIndex(null);
+            setActiveIndex(nextIdx);
+            isAnimatingRef.current = false;
+          },
+        }
+      );
+    } else {
+      // PREV: New page flips DOWN from top hinge back onto the stack
+      setActiveIndex(nextIdx);
+      setFlippingIndex(nextIdx);
+      requestAnimationFrame(() => {
+        if (nextEl) {
+          gsap.fromTo(
+            nextEl,
+            {
+              rotateX: 98,
+              y: -12,
+              opacity: 0,
+              transformOrigin: "top center",
+            },
+            {
+              rotateX: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.56,
+              ease: "power3.out",
+              onComplete: () => {
+                gsap.set(nextEl, { clearProps: "transform,opacity" });
+                setFlippingIndex(null);
+                isAnimatingRef.current = false;
+              },
+            }
+          );
+        } else {
+          setFlippingIndex(null);
+          isAnimatingRef.current = false;
+        }
+      });
     }
-
-    const incomingEl = cardInnerRefs.current[activeIndex];
-    const outgoingEl = cardInnerRefs.current[prevIndexRef.current];
-    const dir = slideDirRef.current;
-    prevIndexRef.current = activeIndex;
-
-    const ctx = gsap.context(() => {
-      if (incomingEl) {
-        gsap.fromTo(
-          incomingEl,
-          { x: dir * 110, y: 16, rotateY: dir * -9, scale: 0.95 },
-          {
-            x: 0,
-            y: 0,
-            rotateY: 0,
-            scale: 1,
-            duration: 0.56,
-            ease: "power3.out",
-            clearProps: "transform",
-          }
-        );
-      }
-      if (outgoingEl && outgoingEl !== incomingEl) {
-        gsap.fromTo(
-          outgoingEl,
-          { x: 0 },
-          {
-            x: -dir * 52,
-            duration: 0.24,
-            yoyo: true,
-            repeat: 1,
-            ease: "power2.inOut",
-            clearProps: "transform",
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [activeIndex]);
+  };
 
   // Modal Escape key, body scroll lock, and crisp GSAP entrance
   useEffect(() => {
@@ -129,21 +152,17 @@ export function PracticeSection() {
 
   const selectCard = (nextIdx: number) => {
     if (nextIdx === activeIndex) return;
-    hasInteractedRef.current = true;
-    slideDirRef.current = nextIdx > activeIndex ? 1 : -1;
-    setActiveIndex(nextIdx);
+    triggerCalendarFlip(nextIdx, nextIdx > activeIndex ? 1 : -1);
   };
 
   const handlePrev = () => {
-    hasInteractedRef.current = true;
-    slideDirRef.current = -1;
-    setActiveIndex((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
+    const prevIdx = activeIndex === 0 ? projects.length - 1 : activeIndex - 1;
+    triggerCalendarFlip(prevIdx, -1);
   };
 
   const handleNext = () => {
-    hasInteractedRef.current = true;
-    slideDirRef.current = 1;
-    setActiveIndex((prev) => (prev === projects.length - 1 ? 0 : prev + 1));
+    const nextIdx = activeIndex === projects.length - 1 ? 0 : activeIndex + 1;
+    triggerCalendarFlip(nextIdx, 1);
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -249,7 +268,8 @@ export function PracticeSection() {
               Commercial stewardship, B2B pipeline engineering, freelance
               product delivery, and institutional knowledge governance.{" "}
               <span className="font-editorial text-[19px] italic text-[#8BB8FF]">
-                Swipe or cycle the deck to inspect scope and deliverables.
+                Flip through the 3D dossier calendar or open any sheet to
+                inspect deliverables.
               </span>
             </p>
             <div className="flex items-center gap-4 text-[10.5px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
@@ -280,4 +300,465 @@ export function PracticeSection() {
                 type="button"
                 aria-selected={isActive}
                 onClick={() => selectCard(idx)}
-                className={`inline-
+                className={`inline-flex shrink-0 items-center gap-2 border px-3.5 py-2 text-[10.5px] font-semibold tracking-[0.15em] whitespace-nowrap uppercase transition-all duration-200 ${
+                  isActive
+                    ? "border-[#3B82F6] bg-[#3B82F6]/15 text-[#EDE3D2] shadow-[0_0_16px_rgba(59,130,246,0.22)]"
+                    : "border-[#1E293B] bg-[#111827] text-[#B8B2A6] hover:border-[#3B82F6]/45 hover:text-[#EDE3D2]"
+                }`}
+              >
+                <span className="font-mono text-[#60A5FA]">
+                  {project.index}
+                </span>
+                <span>{project.category}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 3D Calendar Flip-Deck Stage (True perspective + Top-Hinge Page Flip) */}
+        <div
+          data-reveal-item
+          data-reveal-delay="2"
+          className="relative mt-8 sm:mt-12"
+        >
+          {/* Giant ghosted type behind the deck */}
+          <div
+            aria-hidden="true"
+            className="font-display pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center text-[clamp(5rem,17vw,15rem)] leading-none font-black tracking-[-0.03em] whitespace-nowrap text-[#F3DEC4]/[0.045] select-none"
+          >
+            WORK <span className="text-[#3B82F6]/[0.12]">•</span> MOTION
+          </div>
+
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            style={{ perspective: "1400px" }}
+            className="relative mx-auto h-[465px] w-full max-w-[1100px] touch-pan-y sm:h-[420px] lg:h-[400px]"
+          >
+            {projects.map((project, idx) => {
+              const offset =
+                (idx - activeIndex + projects.length) % projects.length;
+              const isFront = offset === 0;
+              const isFlipping = flippingIndex === idx;
+
+              const deckStyle =
+                offset === 0
+                  ? {
+                      zIndex: isFlipping ? 50 : 40,
+                      transform: "translate3d(0, 0px, 0) scale(1)",
+                      opacity: 1,
+                    }
+                  : offset === 1
+                    ? {
+                        zIndex: 30,
+                        transform: "translate3d(0, 16px, 0) scale(0.965)",
+                        opacity: 0.78,
+                      }
+                    : offset === 2
+                      ? {
+                          zIndex: 20,
+                          transform: "translate3d(0, 30px, 0) scale(0.93)",
+                          opacity: 0.5,
+                        }
+                      : {
+                          zIndex: 10,
+                          transform: "translate3d(0, 42px, 0) scale(0.895)",
+                          opacity: 0.25,
+                        };
+
+              return (
+                <article
+                  key={project.id}
+                  onPointerMove={isFront ? handleSpotlightMove : undefined}
+                  onClick={() => {
+                    if (didSwipeRef.current) {
+                      didSwipeRef.current = false;
+                      return;
+                    }
+                    if (isFront) {
+                      setSelectedProject(project);
+                    } else {
+                      selectCard(idx);
+                    }
+                  }}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    width: "100%",
+                    zIndex: deckStyle.zIndex,
+                    transform: deckStyle.transform,
+                    opacity: deckStyle.opacity,
+                    pointerEvents: "auto",
+                    transformStyle: "preserve-3d",
+                    transition:
+                      "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease",
+                  }}
+                  className="h-[420px] cursor-pointer sm:h-[370px] lg:h-[350px]"
+                >
+                  {/* 3D Calendar Leaf (Hinged at top center for realistic page-flip) */}
+                  <div
+                    ref={(el) => {
+                      cardInnerRefs.current[idx] = el;
+                    }}
+                    style={{
+                      transformOrigin: "top center",
+                      backfaceVisibility: "hidden",
+                    }}
+                    className={`spotlight-surface group flex h-full w-full flex-col overflow-hidden border bg-[#111827] ${
+                      isFront
+                        ? "border-[#1E293B] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.88)] hover:border-[#3B82F6]"
+                        : "border-[#26334a] hover:border-[#3B82F6]/45"
+                    }`}
+                  >
+                    {/* Top Editorial Calendar Spine Strip (Strictly Single-Line on Mobile) */}
+                    <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19] px-4 py-2.5 sm:px-6">
+                      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+                        <span className="shrink-0 font-mono text-xs font-bold tracking-[0.14em] text-[#3B82F6]">
+                          {project.index}
+                        </span>
+                        <span className="block min-w-0 truncate text-[10px] font-semibold tracking-[0.14em] whitespace-nowrap text-[#B8B2A6] uppercase sm:text-[11px]">
+                          MAINUL <span className="mx-1 text-[#334155]">/</span>{" "}
+                          {project.category}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-[#8E887E]">
+                        {project.index} — {totalCount}
+                      </span>
+                    </div>
+
+                    <div className="relative z-10 grid h-[calc(100%-39px)] grid-cols-1 sm:grid-cols-12">
+                      {/* Visual preview frame (sm+) */}
+                      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#1E293B] bg-[#0B0F19] p-4 sm:col-span-5 sm:flex">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#1E293B] bg-[#0B0F19]">
+                          <PracticeDiagram
+                            variant={project.diagramKey}
+                            className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          />
+                          <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 border border-[#1E293B] bg-[#0B0F19]/90 px-2 py-0.5 text-[9px] font-semibold tracking-[0.16em] text-[#EDE3D2] uppercase backdrop-blur-sm">
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]"
+                            />
+                            <span>{project.status}</span>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium tracking-[0.14em] text-[#8E887E] uppercase">
+                          <span>{project.organization}</span>
+                          <span>{project.timeline}</span>
+                        </div>
+                      </div>
+
+                      {/* Dossier summary */}
+                      <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
+                        <div>
+                          <span className="inline-block border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.15em] text-[#8BB8FF] uppercase">
+                            {project.role}
+                          </span>
+                          <h3 className="font-display mt-3 text-[clamp(1.65rem,3vw,2.6rem)] leading-[0.94] font-black tracking-[-0.01em] text-[#F3DEC4]">
+                            {project.title}
+                          </h3>
+                          <p className="mt-2.5 line-clamp-3 text-[14px] leading-[1.6] text-[#B8B2A6] sm:line-clamp-none">
+                            {project.impactHook}
+                          </p>
+                          <div className="mt-3.5 flex flex-wrap gap-1.5">
+                            {project.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="border border-[#1E293B] bg-[#0B0F19] px-2 py-1 text-[9.5px] font-semibold tracking-[0.12em] text-[#D6CFC2] uppercase"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#1E293B] pt-3.5">
+                          <span className="font-editorial hidden text-[15px] italic text-[#B8B2A6] lg:inline">
+                            {isFront
+                              ? "Open the full dossier"
+                              : "Bring into focus"}
+                          </span>
+                          <button
+                            id={`inspect-dossier-${project.id}`}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              selectCard(idx);
+                              setSelectedProject(project);
+                            }}
+                            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-[#3B82F6]/60 bg-[#3B82F6]/15 px-4 py-2 text-[10.5px] font-bold tracking-[0.16em] whitespace-nowrap text-[#EDE3D2] uppercase transition-all duration-200 hover:border-[#60A5FA] hover:bg-[#3B82F6] hover:text-white sm:w-auto"
+                          >
+                            <span>Inspect Dossier</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Clean Single-Row Deck Transport Bar (Never wraps on mobile) */}
+        <div
+          data-reveal-item
+          data-reveal-delay="3"
+          className="relative z-50 mx-auto mt-4 flex max-w-[1100px] flex-nowrap items-center justify-between gap-2 border border-[#1E293B] bg-[#111827]/95 px-3 py-3 sm:mt-6 sm:px-7 sm:py-4"
+        >
+          <button
+            id="practice-prev-btn"
+            type="button"
+            onClick={handlePrev}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border border-[#1E293B] bg-[#0B0F19] px-3 py-2 text-[10px] font-bold tracking-[0.14em] text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF] sm:gap-2 sm:px-4 sm:text-[10.5px]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-[#3B82F6]" />
+            <span>Prev</span>
+          </button>
+
+          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-4">
+            <span className="font-mono text-[11px] font-bold tracking-[0.16em] whitespace-nowrap text-[#8BB8FF] sm:text-xs">
+              {projects[activeIndex].index} / {totalCount}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {projects.map((project, idx) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  aria-label={`Focus dossier ${project.index}: ${project.title}`}
+                  onClick={() => selectCard(idx)}
+                  className={`h-1.5 transition-all duration-300 ${
+                    idx === activeIndex
+                      ? "w-6 bg-[#3B82F6] shadow-[0_0_10px_rgba(59,130,246,0.85)] sm:w-10"
+                      : "w-2.5 bg-[#1E293B] hover:bg-[#334155] sm:w-4"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <button
+            id="practice-next-btn"
+            type="button"
+            onClick={handleNext}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border border-[#1E293B] bg-[#0B0F19] px-3 py-2 text-[10px] font-bold tracking-[0.14em] text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF] sm:gap-2 sm:px-4 sm:text-[10.5px]"
+          >
+            <span>Next</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#3B82F6]" />
+          </button>
+        </div>
+      </div>
+
+      {/* SPLIT-SCREEN PROJECT DOSSIER MODAL */}
+      {selectedProject && (
+        <div
+          id="project-dossier-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dossier-modal-title"
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#050811]/85 backdrop-blur-md"
+        >
+          <div
+            ref={modalCardRef}
+            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-3 flex flex-col overflow-hidden border border-[#1E293B] bg-[#0D1322] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.9)] sm:inset-8 lg:relative lg:inset-auto lg:max-h-[90svh] lg:w-full lg:max-w-[1120px]"
+          >
+            {/* Sticky Modal Top Header Strip */}
+            <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-4 border-b border-[#1E293B] bg-[#0B0F19] px-4 py-3.5 sm:px-7 sm:py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#3B82F6] ring-4 ring-[#3B82F6]/20" />
+                <span className="folio-label truncate text-[#EDE3D2]">
+                  Project Dossier{" "}
+                  <span className="mx-1.5 text-[#334155]">/</span>{" "}
+                  <span className="text-[#8BB8FF]">
+                    {selectedProject.index} — {totalCount}
+                  </span>
+                </span>
+              </div>
+
+              <button
+                id="close-dossier-modal"
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close project dossier"
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-2 border border-[#1E293B] bg-[#111827] px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF]"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>Close</span>
+              </button>
+            </div>
+
+            {/* Split-Screen Dossier Body */}
+            <div
+              data-lenis-prevent
+              className="ios-touch-scroll grid flex-1 grid-cols-1 overflow-y-auto overscroll-contain lg:grid-cols-12"
+            >
+              {/* LEFT PANE */}
+              <div className="flex flex-col justify-between border-b border-[#1E293B] bg-[#0B0F19]/60 p-5 sm:p-7 lg:col-span-5 lg:border-r lg:border-b-0">
+                <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#1E293B] bg-[#0B0F19]">
+                    <PracticeDiagram variant={selectedProject.diagramKey} />
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 border border-[#1E293B] bg-[#0B0F19]/90 px-2.5 py-1 text-[9.5px] font-semibold tracking-[0.16em] text-[#EDE3D2] uppercase">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]"
+                      />
+                      <span>{selectedProject.status}</span>
+                    </div>
+                  </div>
+
+                  {/* Metadata Ledger */}
+                  <dl className="mt-6 divide-y divide-[#1E293B] border-y border-[#1E293B] text-xs">
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="font-semibold tracking-[0.16em] text-[#8E887E] uppercase">
+                        Role
+                      </dt>
+                      <dd className="text-right font-semibold text-[#EDE3D2]">
+                        {selectedProject.role}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="font-semibold tracking-[0.16em] text-[#8E887E] uppercase">
+                        Organization
+                      </dt>
+                      <dd className="text-right font-medium text-[#D6CFC2]">
+                        {selectedProject.organization}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="inline-flex items-center gap-1.5 font-semibold tracking-[0.16em] text-[#8E887E] uppercase">
+                        <Calendar className="h-3.5 w-3.5 text-[#3B82F6]" />
+                        <span>Timeline</span>
+                      </dt>
+                      <dd className="text-right font-mono text-[#8BB8FF]">
+                        {selectedProject.timeline}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="inline-flex items-center gap-1.5 font-semibold tracking-[0.16em] text-[#8E887E] uppercase">
+                        <Layers className="h-3.5 w-3.5 text-[#3B82F6]" />
+                        <span>Category</span>
+                      </dt>
+                      <dd className="text-right font-medium text-[#D6CFC2]">
+                        {selectedProject.category}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* External Live Link CTA */}
+                <div className="mt-6 pt-2">
+                  <Magnetic className="flex w-full">
+                    <a
+                      href={selectedProject.liveUrl}
+                      target={selectedProject.isExternal ? "_blank" : undefined}
+                      rel={
+                        selectedProject.isExternal
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="group flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#3B82F6] px-5 py-3.5 text-[11px] font-bold tracking-[0.18em] text-[#F8FAFC] uppercase shadow-[0_12px_28px_-10px_rgba(59,130,246,0.65)] transition-colors hover:bg-[#60A5FA]"
+                    >
+                      <span>Visit Live Project</span>
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
+                  </Magnetic>
+                  <p className="mt-2 text-center text-[10.5px] text-[#8E887E]">
+                    {selectedProject.liveLabel}
+                  </p>
+                </div>
+              </div>
+
+              {/* RIGHT PANE */}
+              <div className="flex flex-col gap-7 p-6 sm:p-8 lg:col-span-7">
+                <div>
+                  <span className="font-editorial text-xl italic text-[#8BB8FF]">
+                    {selectedProject.category}
+                  </span>
+                  <h3
+                    id="dossier-modal-title"
+                    className="font-display mt-1.5 text-[clamp(2.2rem,4vw,3.3rem)] leading-[0.94] font-black tracking-[-0.015em] text-[#F3DEC4]"
+                  >
+                    {selectedProject.title}
+                  </h3>
+                </div>
+
+                {/* 01 / Overview */}
+                <div className="border-t border-[#1E293B] pt-5">
+                  <span className="folio-label text-[#3B82F6]">
+                    01 / Overview
+                  </span>
+                  <p className="mt-3 text-[14.5px] leading-[1.75] text-[#D6CFC2]">
+                    {selectedProject.description}
+                  </p>
+                </div>
+
+                {/* 02 / Strategic Challenge & Solution */}
+                <div className="grid grid-cols-1 gap-4 border-t border-[#1E293B] pt-5 sm:grid-cols-2">
+                  <div className="border border-[#1E293B] bg-[#0B0F19]/75 p-4">
+                    <span className="text-[10px] font-bold tracking-[0.18em] text-[#8E887E] uppercase">
+                      Strategic Challenge
+                    </span>
+                    <p className="mt-2.5 text-[13.5px] leading-[1.68] text-[#B8B2A6]">
+                      {selectedProject.challenge}
+                    </p>
+                  </div>
+
+                  <div className="border border-[#3B82F6]/30 bg-[#111827] p-4">
+                    <span className="text-[10px] font-bold tracking-[0.18em] text-[#8BB8FF] uppercase">
+                      Strategic Solution
+                    </span>
+                    <p className="mt-2.5 text-[13.5px] leading-[1.68] text-[#D6CFC2]">
+                      {selectedProject.solution}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 03 / Key Deliverables */}
+                <div className="border-t border-[#1E293B] pt-5">
+                  <span className="folio-label text-[#3B82F6]">
+                    02 / Key Deliverables
+                  </span>
+                  <ol className="mt-3 divide-y divide-[#1E293B]/80 border-b border-[#1E293B]/80">
+                    {selectedProject.deliverables.map((item) => (
+                      <li
+                        key={item.index}
+                        className="flex items-start gap-3.5 py-3 text-[13.5px] leading-[1.65] text-[#D6CFC2]"
+                      >
+                        <span className="font-display mt-0.5 shrink-0 text-lg leading-none font-black text-[#3B82F6]">
+                          {item.index}
+                        </span>
+                        <span>{item.text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* 04 / Tech & Discipline Stack */}
+                <div>
+                  <span className="folio-label text-[#8E887E]">
+                    03 / Stack &amp; Capabilities
+                  </span>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {selectedProject.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="border border-[#1E293B] bg-[#0B0F19] px-3 py-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-[#EDE3D2] uppercase"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
