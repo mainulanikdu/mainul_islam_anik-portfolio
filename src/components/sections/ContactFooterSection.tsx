@@ -257,12 +257,12 @@ export function ContactFooterSection() {
 
                     <a
                       href={`mailto:${portfolioData.contact.email}`}
-                      className="mt-3 inline-flex max-w-full items-center gap-1.5 text-[14.5px] font-semibold text-[#F3DEC4] transition-colors hover:text-[#8BB8FF] sm:text-[16px]"
+                      className="mt-3 inline-flex max-w-full items-center gap-1 text-[13px] font-semibold text-[#F3DEC4] transition-colors hover:text-[#8BB8FF] sm:gap-1.5 sm:text-[16px]"
                     >
-                      <span className="truncate">
+                      <span className="whitespace-nowrap">
                         {portfolioData.contact.email}
                       </span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#3B82F6] sm:h-4 sm:w-4" />
                     </a>
                   </div>
 
