@@ -9,7 +9,6 @@ import {
   Download,
   Mail,
   MapPin,
-  MessageCircle,
 } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { SectionFolio } from "@/components/layout/SectionFolio";
@@ -64,6 +63,33 @@ export function ContactFooterSection() {
       // Clipboard fallback ignored gracefully
     }
   };
+
+  const socialChannels = [
+    {
+      num: "02",
+      name: "WHATSAPP",
+      sub: `${portfolioData.contact.phoneDisplay} / DIRECT`,
+      href: portfolioData.contact.whatsappUrl,
+    },
+    {
+      num: "03",
+      name: "INSTAGRAM",
+      sub: "@MAINUL.ANIK",
+      href: "https://www.instagram.com/mainul.anik",
+    },
+    {
+      num: "04",
+      name: "LINKEDIN",
+      sub: "MAINUL ISLAM ANIK",
+      href: portfolioData.contact.linkedinUrl,
+    },
+    {
+      num: "05",
+      name: "GITHUB",
+      sub: "@MAINULANIKDU",
+      href: portfolioData.contact.githubUrl,
+    },
+  ];
 
   return (
     <footer
@@ -179,218 +205,148 @@ export function ContactFooterSection() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN (6 cols): FIND ME anywhere. Directory */}
+          {/* RIGHT COLUMN (6 cols): Editorial Direct Directory */}
           <div
             data-reveal-item
-            className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:p-12"
+            className="flex flex-col justify-between p-5 sm:p-10 lg:col-span-6 lg:p-12"
           >
             <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#1E293B] pb-5">
-                <h3 className="flex flex-wrap items-baseline gap-x-2.5">
-                  <span className="font-display text-[clamp(2.3rem,3.8vw,3.3rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
-                    FIND ME
-                  </span>
-                  <span className="font-editorial text-[clamp(2rem,3.3vw,2.9rem)] leading-[0.88] font-light italic text-[#8BB8FF]">
-                    anywhere.
-                  </span>
-                </h3>
-                <span className="folio-label text-[#8E887E]">
-                  {portfolioData.identity.availabilityNote}
+              {/* Directory Top Meta Bar */}
+              <div className="flex items-center justify-between border-b border-[#1E293B] pb-4 text-[10px] font-semibold tracking-[0.2em] text-[#B8B2A6] uppercase">
+                <span>All Lines Are Open</span>
+                <span className="inline-flex items-center gap-1.5 text-[#EDE3D2]">
+                  <span>05 Channels</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#3B82F6]" />
                 </span>
               </div>
 
-              {/* Numbered 01–05 Editorial Directory */}
-              <div className="divide-y divide-[#1E293B] border-b border-[#1E293B]">
-                {/* 01: Direct Email with One-Click Copy */}
-                <div
-                  onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex flex-col gap-3.5 overflow-hidden px-2 py-5 transition-all duration-200 sm:flex-row sm:items-center sm:justify-between sm:hover:pl-4"
-                >
-                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
-                      01
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
-                        Direct Email
-                      </span>
-                      <a
-                        href={`mailto:${portfolioData.contact.email}`}
-                        className="mt-1 block text-[14px] font-semibold text-[#EDE3D2] transition-colors hover:text-[#8BB8FF] sm:truncate sm:text-[15px]"
-                      >
-                        {portfolioData.contact.email}
-                      </a>
+              {/* Directory Header */}
+              <div className="mt-6">
+                <span className="block text-[10px] font-bold tracking-[0.22em] text-[#8BB8FF] uppercase">
+                  The Direct Directory
+                </span>
+                <h3 className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5">
+                  <span className="font-display text-[clamp(2.6rem,5.2vw,3.8rem)] leading-[0.9] font-black tracking-[-0.015em] text-[#F3DEC4]">
+                    FIND ME
+                  </span>
+                  <span className="font-editorial text-[clamp(2.3rem,4.6vw,3.3rem)] leading-[0.88] font-light italic text-[#8BB8FF]">
+                    anywhere.
+                  </span>
+                </h3>
+                <p className="mt-3 max-w-[44ch] text-[13.5px] leading-[1.65] text-[#B8B2A6] sm:text-[14.5px]">
+                  Business enquiries, collaboration, or just a conversation.
+                  Pick your preferred way to reach out.
+                </p>
+              </div>
+
+              {/* 01: Featured Primary Channel Box (Email + Stacked Copy) */}
+              <div
+                onPointerMove={handleSpotlightMove}
+                className="spotlight-surface mt-6 border border-[#3B82F6]/40 bg-[#0B0F19]/90 p-4 sm:p-5"
+              >
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#8BB8FF] uppercase">
+                      <span className="font-mono text-[#3B82F6]">01</span>
+                      <span className="text-[#475569]">/</span>
+                      <span>Primary Channel</span>
                     </div>
-                  </div>
-
-                  <div className="relative z-10 flex shrink-0 items-center pl-7 sm:pl-0">
-                    <button
-                      id="contact-copy-email-btn"
-                      type="button"
-                      onClick={() =>
-                        handleCopy(
-                          "email",
-                          portfolioData.contact.email,
-                          "Email address"
-                        )
-                      }
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase transition-all ${
-                        copiedKey === "email"
-                          ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                          : "border-[#1E293B] bg-[#0B0F19] text-[#EDE3D2] hover:border-[#3B82F6] hover:text-[#8BB8FF]"
-                      }`}
-                    >
-                      {copiedKey === "email" ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-[#3B82F6]" />
-                          <span>Copy Email</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* 02: WhatsApp Direct */}
-                <div
-                  onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex flex-col gap-3.5 overflow-hidden px-2 py-5 transition-all duration-200 sm:flex-row sm:items-center sm:justify-between sm:hover:pl-4"
-                >
-                  <div className="relative z-10 flex min-w-0 items-start gap-3.5 sm:gap-4">
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
-                      02
+                    <span className="mt-1 block text-[9.5px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
+                      Recommended For Projects
                     </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
-                        WhatsApp Direct
-                      </span>
-                      <a
-                        href={portfolioData.contact.whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold whitespace-nowrap text-[#EDE3D2] transition-colors hover:text-[#8BB8FF] sm:text-[15px]"
-                      >
-                        <span>{portfolioData.contact.phoneDisplay}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 flex shrink-0 items-center gap-2 pl-7 sm:pl-0">
-                    <button
-                      id="contact-copy-whatsapp-btn"
-                      type="button"
-                      onClick={() =>
-                        handleCopy(
-                          "whatsapp",
-                          portfolioData.contact.phoneRaw,
-                          "WhatsApp number"
-                        )
-                      }
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-2 text-[10px] font-bold tracking-[0.16em] uppercase transition-all ${
-                        copiedKey === "whatsapp"
-                          ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                          : "border-[#1E293B] bg-[#0B0F19] text-[#B8B2A6] hover:border-[#3B82F6] hover:text-[#EDE3D2]"
-                      }`}
-                    >
-                      {copiedKey === "whatsapp" ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-[#3B82F6]" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
 
                     <a
-                      href={portfolioData.contact.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#3B82F6]/45 bg-[#3B82F6]/15 px-3 py-2 text-[10px] font-bold tracking-[0.16em] text-[#EDE3D2] uppercase transition-colors hover:bg-[#3B82F6] hover:text-white"
+                      href={`mailto:${portfolioData.contact.email}`}
+                      className="mt-3 inline-flex max-w-full items-center gap-1.5 text-[14.5px] font-semibold text-[#F3DEC4] transition-colors hover:text-[#8BB8FF] sm:text-[16px]"
                     >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Chat</span>
+                      <span className="truncate">
+                        {portfolioData.contact.email}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                     </a>
                   </div>
-                </div>
 
-                {/* 03: LinkedIn */}
-                <a
-                  href={portfolioData.contact.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 sm:hover:pl-4"
-                >
-                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
-                      03
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
-                        LinkedIn
-                      </span>
-                      <span className="mt-1 block truncate text-[13.5px] font-semibold text-[#EDE3D2] transition-colors group-hover:text-[#8BB8FF] sm:text-[15px]">
-                        {portfolioData.contact.linkedinDisplay}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#8E887E] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#8BB8FF]" />
-                </a>
-
-                {/* 04: GitHub */}
-                <a
-                  href={portfolioData.contact.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onPointerMove={handleSpotlightMove}
-                  className="spotlight-surface group flex items-center justify-between gap-3 overflow-hidden px-2 py-5 transition-all duration-200 sm:hover:pl-4"
-                >
-                  <div className="relative z-10 flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
-                      04
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
-                        GitHub
-                      </span>
-                      <span className="mt-1 block truncate text-[13.5px] font-semibold text-[#EDE3D2] transition-colors group-hover:text-[#8BB8FF] sm:text-[15px]">
-                        {portfolioData.contact.githubDisplay}
-                      </span>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="relative z-10 h-4 w-4 shrink-0 text-[#8E887E] transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#8BB8FF]" />
-                </a>
-
-                {/* 05: Location */}
-                <div className="flex items-start justify-between gap-4 px-2 py-5 sm:items-center">
-                  <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
-                    <span className="shrink-0 font-mono text-xs font-bold text-[#3B82F6]">
-                      05
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
-                        Base Location
-                      </span>
-                      <span className="mt-1 inline-flex items-start gap-1.5 text-[13.5px] leading-snug font-semibold text-[#D6CFC2] sm:items-center sm:text-[15px]">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B82F6] sm:mt-0" />
-                        <span>{portfolioData.contact.location}</span>
-                      </span>
-                    </div>
-                  </div>
-                  <span className="folio-label shrink-0 pt-0.5 text-[#8E887E] sm:pt-0">
-                    GMT+6
-                  </span>
+                  {/* Clean Stacked Copy Button */}
+                  <button
+                    id="contact-copy-email-btn"
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        "email",
+                        portfolioData.contact.email,
+                        "Email address"
+                      )
+                    }
+                    className={`flex h-[54px] w-[58px] shrink-0 flex-col items-center justify-center gap-1 border text-[9px] font-bold tracking-[0.16em] uppercase transition-all ${
+                      copiedKey === "email"
+                        ? "border-[#3B82F6] bg-[#3B82F6] text-white"
+                        : "border-[#1E293B] bg-[#111827] text-[#EDE3D2] hover:border-[#3B82F6] hover:text-[#8BB8FF]"
+                    }`}
+                  >
+                    {copiedKey === "email" ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Done</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 text-[#8BB8FF]" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
+
+              {/* 02–05: Bold Display Editorial Channel List */}
+              <div className="mt-2 divide-y divide-[#1E293B] border-b border-[#1E293B]">
+                {socialChannels.map((channel) => (
+                  <a
+                    key={channel.num}
+                    href={channel.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onPointerMove={handleSpotlightMove}
+                    className="spotlight-surface group flex items-center justify-between gap-4 px-2 py-4 transition-all duration-200 hover:bg-[#1E293B]/35 hover:px-3.5 sm:py-5"
+                  >
+                    <div className="relative z-10 flex items-center gap-4 sm:gap-5">
+                      <span className="font-mono text-[11px] font-bold text-[#8E887E] transition-colors group-hover:text-[#3B82F6]">
+                        {channel.num}
+                      </span>
+                      <div>
+                        <span className="font-display block text-[clamp(1.65rem,4vw,2.15rem)] leading-[0.95] font-black tracking-[0.01em] text-[#F3DEC4] transition-colors group-hover:text-[#8BB8FF]">
+                          {channel.name}
+                        </span>
+                        <span className="mt-1 block text-[10px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
+                          {channel.sub}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center border border-[#1E293B] bg-[#0B0F19] text-[#8BB8FF] transition-all duration-200 group-hover:border-[#3B82F6] group-hover:bg-[#3B82F6] group-hover:text-white">
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Directory Bottom Status Footer */}
+            <div className="mt-5 flex items-center justify-between pt-2">
+              <div className="flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] text-[#B8B2A6] uppercase">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-[#3B82F6] shadow-[0_0_8px_rgba(59,130,246,0.9)]"
+                />
+                <span>Your Move / I&apos;m Listening</span>
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 items-center justify-center border border-[#3B82F6]/40 bg-[#3B82F6]/15 text-xs font-bold text-[#8BB8FF]"
+              >
+                ✦
+              </span>
             </div>
           </div>
         </div>
