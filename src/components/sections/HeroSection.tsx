@@ -84,7 +84,7 @@ export function HeroSection() {
       if (auraRef.current) {
         tl.fromTo(
           auraRef.current,
-          { scale: 0.88, autoAlpha: 0 },
+          { scale: 0.9, autoAlpha: 0 },
           {
             scale: 1,
             autoAlpha: 1,
@@ -99,7 +99,7 @@ export function HeroSection() {
       if (cutoutScaleRef.current) {
         tl.fromTo(
           cutoutScaleRef.current,
-          { y: 32, autoAlpha: 0 },
+          { y: 28, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
@@ -107,7 +107,7 @@ export function HeroSection() {
             ease: "power3.out",
             clearProps: "transform",
           },
-          0.2
+          0.18
         );
       }
 
@@ -121,7 +121,7 @@ export function HeroSection() {
           ease: "power3.out",
           clearProps: "transform",
         },
-        0.48
+        0.46
       )
         .fromTo(
           "[data-hero-corner]",
@@ -134,7 +134,7 @@ export function HeroSection() {
             ease: "power3.out",
             clearProps: "transform",
           },
-          0.56
+          0.54
         )
         .fromTo(
           "[data-hero-anchor]",
@@ -146,7 +146,7 @@ export function HeroSection() {
             ease: "power3.out",
             clearProps: "transform",
           },
-          0.66
+          0.64
         );
 
       // Desktop-only scroll parallax
@@ -168,8 +168,8 @@ export function HeroSection() {
       if (supportsFinePointer) {
         if (cutoutFloatRef.current) {
           gsap.to(cutoutFloatRef.current, {
-            y: -6,
-            duration: 3.6,
+            y: -5,
+            duration: 3.8,
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
@@ -241,17 +241,17 @@ export function HeroSection() {
           const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
           const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
 
-          quickPortraitX?.(nx * 14);
-          quickPortraitY?.(ny * 8);
-          quickPortraitRotY?.(nx * 2.4);
-          quickPortraitRotX?.(-ny * 2.2);
+          quickPortraitX?.(nx * 12);
+          quickPortraitY?.(ny * 7);
+          quickPortraitRotY?.(nx * 2.2);
+          quickPortraitRotX?.(-ny * 1.8);
 
           quickBgX?.(-nx * 8);
           quickBgY?.(-ny * 5);
 
           quickAuraX?.(nx * 14);
           quickAuraY?.(ny * 10);
-          quickAuraScale?.(1.04);
+          quickAuraScale?.(1.03);
         };
 
         const onPointerLeave = () => {
@@ -302,25 +302,25 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 z-[30] bg-[#0B0F19]"
         />
 
-        {/* z-[1]: Deep Studio Stage Wash */}
+        {/* z-[1]: Deep Studio Cyclorama Base Wash */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(65%_55%_at_50%_42%,rgba(37,99,235,0.22)_0%,rgba(11,15,25,0.96)_72%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(70%_60%_at_50%_46%,rgba(30,64,175,0.22)_0%,rgba(11,15,25,0.96)_72%)]"
         />
 
         {/* z-[2]: Giant KEY ACCOUNT / STRATEGIST Backdrop Display Typography */}
         <div
           ref={bgScrollRef}
-          className="hero-type-anchor pointer-events-none absolute inset-x-0 top-12 z-[2] flex flex-col items-center px-3 select-none sm:top-10 lg:top-3"
+          className="hero-type-anchor pointer-events-none absolute inset-x-0 top-12 z-[2] flex flex-col items-center px-3 select-none sm:top-10 lg:top-4"
         >
           <div
             ref={bgCursorRef}
-            className="inline-flex flex-col items-start will-change-transform"
+            className="inline-flex flex-col items-start lg:will-change-transform"
           >
             <div className="overflow-hidden">
               <span
                 data-hero-back-type
-                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#F3DEC4]/85"
+                className="hero-kicker font-display block pl-[0.04em] font-black tracking-[0.025em] text-[#EDE3D2]/88"
               >
                 KEY ACCOUNT
               </span>
@@ -329,7 +329,7 @@ export function HeroSection() {
             <div className="overflow-hidden">
               <h1
                 data-hero-back-type
-                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#F3DEC4]/85"
+                className="font-display block text-[clamp(4.15rem,20.5vw,18.4rem)] leading-[0.83] font-black tracking-[-0.022em] text-[#EDE3D2]/88"
               >
                 STRATEGIST
               </h1>
@@ -337,45 +337,38 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[4]: Editorial Focus Vignette BETWEEN Text & Portrait */}
+        {/* z-[4]: Edge-Only Editorial Vignette (Keeps Center Type & Portrait Crisp) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[4]"
           style={{
             background:
-              "radial-gradient(ellipse 46% 58% at 50% 44%, rgba(11,15,25,0) 0%, rgba(11,15,25,0.28) 54%, rgba(7,10,18,0.74) 100%)",
+              "radial-gradient(ellipse 62% 66% at 50% 44%, rgba(11,15,25,0) 0%, rgba(11,15,25,0.18) 60%, rgba(7,10,18,0.68) 100%)",
           }}
         />
 
-        {/* z-[5]: Pure Radial-Gradient Electric Cobalt Backlight (Zero Heavy GPU Blur — iOS Safe) */}
+        {/* z-[5]: Soft Wide Architectural Cobalt Studio Rim Atmosphere (No Harsh Orb) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center pb-14 lg:pb-16"
+          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center pt-8 lg:pt-12"
         >
           <div
             ref={auraRef}
-            className="relative flex items-center justify-center will-change-transform"
+            className="relative flex items-center justify-center lg:will-change-transform"
           >
             <div
-              className="absolute h-[520px] w-[520px] rounded-full sm:h-[640px] sm:w-[640px] lg:h-[760px] lg:w-[760px]"
+              className="h-[520px] w-[620px] rounded-full sm:h-[640px] sm:w-[780px] lg:h-[760px] lg:w-[960px]"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(59,130,246,0.34) 0%, rgba(37,99,235,0.18) 38%, rgba(29,78,216,0.06) 62%, transparent 76%)",
-              }}
-            />
-            <div
-              className="relative h-[320px] w-[320px] rounded-full sm:h-[400px] sm:w-[400px] lg:h-[480px] lg:w-[480px]"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.44) 0%, rgba(59,130,246,0.28) 42%, rgba(29,78,216,0.08) 70%, transparent 100%)",
+                  "radial-gradient(ellipse 52% 48% at 50% 50%, rgba(59,130,246,0.22) 0%, rgba(37,99,235,0.11) 42%, rgba(29,78,216,0.03) 68%, transparent 82%)",
               }}
             />
           </div>
         </div>
 
-        {/* z-[10]: Studio Portrait Cutout with Editorial Color-Harmony & Dual Rim-Light */}
+        {/* z-[10]: Full-Scale Commanding Studio Portrait Cutout */}
         <div
-          className="bottom-[70px] sm:bottom-[60px] lg:bottom-[52px]"
+          className="bottom-[46px] sm:bottom-[42px] lg:bottom-[34px]"
           style={{
             position: "absolute",
             left: "50%",
@@ -389,19 +382,19 @@ export function HeroSection() {
         >
           <div ref={cutoutScaleRef} className="origin-bottom">
             <div className="lg:[perspective:1100px]">
-              <div ref={cutoutTiltRef} className="will-change-transform">
-                <div ref={cutoutFloatRef} className="relative will-change-transform">
+              <div ref={cutoutTiltRef} className="lg:will-change-transform">
+                <div ref={cutoutFloatRef} className="relative lg:will-change-transform">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={imgRef}
-                    src="/images/profile-cutout.png?v=6"
+                    src="/images/profile-cutout.png?v=7"
                     alt="Mainul Islam Anik — Key Account Strategist"
                     width={682}
                     height={1024}
                     loading="eager"
                     decoding="async"
                     onLoad={() => setImageReady(true)}
-                    className="block h-[68vh] max-h-[780px] min-h-[460px] w-auto max-w-none object-contain object-bottom brightness-[0.91] contrast-[1.09] saturate-[0.80] sm:h-[74vh] lg:h-[81vh] lg:min-h-[590px] lg:drop-shadow-[0_0_24px_rgba(59,130,246,0.30)] lg:drop-shadow-[0_-4px_14px_rgba(147,197,253,0.16)]"
+                    className="block h-[84vh] max-h-[900px] min-h-[550px] w-auto max-w-none object-contain object-bottom brightness-[0.98] contrast-[1.06] saturate-[0.92] sm:h-[88vh] lg:h-[96vh] lg:max-h-[960px] lg:min-h-[680px] lg:drop-shadow-[0_18px_36px_rgba(3,7,18,0.72)]"
                   />
                 </div>
               </div>
@@ -409,23 +402,13 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* z-[12]: Portrait-Localized Cool Cobalt Light Wrap (Preserves Backdrop Type Clarity) */}
+        {/* z-[15]: Sleek Low-Profile Base Edge Melt (Preserves Full Pose & Belt/Watch) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[12] mix-blend-soft-light"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[115px] sm:h-[125px] lg:h-[140px]"
           style={{
             background:
-              "radial-gradient(ellipse 30% 48% at 50% 52%, rgba(59,130,246,0.32) 0%, rgba(11,15,25,0.42) 64%, transparent 100%)",
-          }}
-        />
-
-        {/* z-[15]: Deep Multi-Stop Lower-Stage Atmospheric Mist (100% iOS Safari Safe Melt) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[250px] lg:h-[310px]"
-          style={{
-            background:
-              "linear-gradient(to top, #0B0F19 0%, #0B0F19 18%, rgba(11,15,25,0.92) 44%, rgba(11,15,25,0.52) 70%, rgba(11,15,25,0) 100%)",
+              "linear-gradient(to top, #0B0F19 0%, rgba(11,15,25,0.88) 28%, rgba(11,15,25,0.38) 65%, rgba(11,15,25,0) 100%)",
           }}
         />
 
@@ -545,16 +528,26 @@ export function HeroSection() {
               </a>
             </div>
 
-            {/* Centered Foreground Identity Overlay */}
+            {/* Centered Foreground Identity Overlay with Localized Readability Scrim */}
             <div
               data-hero-front-identity
               className="pointer-events-none relative flex flex-col items-center pb-0 text-center"
             >
+              {/* Localized soft radial scrim behind name only — never hides upper pose */}
               <div
-                className="flex items-center gap-3 text-[10.5px] font-bold tracking-[0.34em] text-[#F3DEC4] uppercase sm:text-[12px]"
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-14 -top-5 -bottom-3 z-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 65% 65% at 50% 58%, rgba(11,15,25,0.86) 0%, rgba(11,15,25,0.48) 54%, rgba(11,15,25,0) 100%)",
+                }}
+              />
+
+              <div
+                className="relative z-10 flex items-center gap-3 text-[10.5px] font-bold tracking-[0.34em] text-[#F3DEC4] uppercase sm:text-[12px]"
                 style={{
                   textShadow:
-                    "0 2px 14px rgba(5, 8, 18, 0.92), 0 1px 3px rgba(5, 8, 18, 0.98)",
+                    "0 2px 14px rgba(5, 8, 18, 0.94), 0 1px 3px rgba(5, 8, 18, 0.98)",
                 }}
               >
                 <span>MAINUL</span>
@@ -565,10 +558,10 @@ export function HeroSection() {
               </div>
 
               <div
-                className="font-editorial mt-0.5 text-[clamp(3.35rem,7vw,6.15rem)] leading-[0.86] font-normal tracking-[0.03em] text-[#F3DEC4]"
+                className="font-editorial relative z-10 mt-0.5 text-[clamp(3.35rem,7vw,6.15rem)] leading-[0.86] font-normal tracking-[0.03em] text-[#F3DEC4]"
                 style={{
                   textShadow:
-                    "0 2px 14px rgba(5, 8, 18, 0.92), 0 1px 3px rgba(5, 8, 18, 0.98)",
+                    "0 2px 16px rgba(5, 8, 18, 0.95), 0 1px 3px rgba(5, 8, 18, 0.98)",
                 }}
               >
                 ANIK
@@ -576,14 +569,14 @@ export function HeroSection() {
 
               <div
                 aria-hidden="true"
-                className="my-2 h-px w-28 bg-[#3B82F6] shadow-[0_1px_4px_rgba(5,8,18,0.9)]"
+                className="relative z-10 my-2 h-px w-28 bg-[#3B82F6] shadow-[0_1px_6px_rgba(5,8,18,0.9)]"
               />
 
               <p
-                className="max-w-[300px] text-[9.5px] font-bold tracking-[0.22em] text-[#8BB8FF] uppercase sm:max-w-none sm:text-[11px] sm:tracking-[0.24em]"
+                className="relative z-10 max-w-[300px] text-[9.5px] font-bold tracking-[0.22em] text-[#8BB8FF] uppercase sm:max-w-none sm:text-[11px] sm:tracking-[0.24em]"
                 style={{
                   textShadow:
-                    "0 2px 14px rgba(5, 8, 18, 0.92), 0 1px 3px rgba(5, 8, 18, 0.98)",
+                    "0 2px 14px rgba(5, 8, 18, 0.94), 0 1px 3px rgba(5, 8, 18, 0.98)",
                 }}
               >
                 {portfolioData.identity.title}
