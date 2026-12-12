@@ -32,10 +32,22 @@ export function HeroSection() {
   useEffect(() => {
     if (!imageReady) return;
 
-    registerGsapPlugins();
-
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+      if (curtainRef.current) {
+        curtainRef.current.style.opacity = "0";
+        curtainRef.current.style.visibility = "hidden";
+      }
+      return;
+    }
+
+    registerGsapPlugins();
 
     let cleanupPointer: (() => void) | undefined;
 
@@ -293,7 +305,7 @@ export function HeroSection() {
         {/* z-[1]: Deep Studio Stage Wash */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(65%_55%_at_50%_42%,rgba(37,99,235,0.22)_0%,rgba(11,15,25,0.95)_72%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(65%_55%_at_50%_42%,rgba(37,99,235,0.22)_0%,rgba(11,15,25,0.96)_72%)]"
         />
 
         {/* z-[2]: Giant KEY ACCOUNT / STRATEGIST Backdrop Display Typography */}
@@ -303,7 +315,7 @@ export function HeroSection() {
         >
           <div
             ref={bgCursorRef}
-            className="inline-flex flex-col items-start"
+            className="inline-flex flex-col items-start will-change-transform"
           >
             <div className="overflow-hidden">
               <span
@@ -331,7 +343,7 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 z-[4]"
           style={{
             background:
-              "radial-gradient(ellipse 46% 58% at 50% 44%, rgba(11,15,25,0) 0%, rgba(11,15,25,0.28) 54%, rgba(7,10,18,0.72) 100%)",
+              "radial-gradient(ellipse 46% 58% at 50% 44%, rgba(11,15,25,0) 0%, rgba(11,15,25,0.28) 54%, rgba(7,10,18,0.74) 100%)",
           }}
         />
 
@@ -342,7 +354,7 @@ export function HeroSection() {
         >
           <div
             ref={auraRef}
-            className="relative flex items-center justify-center"
+            className="relative flex items-center justify-center will-change-transform"
           >
             <div
               className="absolute h-[520px] w-[520px] rounded-full sm:h-[640px] sm:w-[640px] lg:h-[760px] lg:w-[760px]"
@@ -355,15 +367,15 @@ export function HeroSection() {
               className="relative h-[320px] w-[320px] rounded-full sm:h-[400px] sm:w-[400px] lg:h-[480px] lg:w-[480px]"
               style={{
                 background:
-                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.42) 0%, rgba(59,130,246,0.28) 42%, rgba(29,78,216,0.08) 70%, transparent 100%)",
+                  "radial-gradient(circle at 50% 42%, rgba(147,197,253,0.44) 0%, rgba(59,130,246,0.28) 42%, rgba(29,78,216,0.08) 70%, transparent 100%)",
               }}
             />
           </div>
         </div>
 
-        {/* z-[10]: Clean, Zero-Crash Studio Portrait Cutout */}
+        {/* z-[10]: Studio Portrait Cutout with Editorial Color-Harmony & Dual Rim-Light */}
         <div
-          className="-mt-10 bottom-[70px] sm:-mt-4 sm:bottom-[60px] lg:mt-0 lg:bottom-[52px]"
+          className="bottom-[70px] sm:bottom-[60px] lg:bottom-[52px]"
           style={{
             position: "absolute",
             left: "50%",
@@ -377,19 +389,19 @@ export function HeroSection() {
         >
           <div ref={cutoutScaleRef} className="origin-bottom">
             <div className="lg:[perspective:1100px]">
-              <div ref={cutoutTiltRef}>
-                <div ref={cutoutFloatRef} className="relative">
+              <div ref={cutoutTiltRef} className="will-change-transform">
+                <div ref={cutoutFloatRef} className="relative will-change-transform">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     ref={imgRef}
-                    src="/images/profile-cutout.png?v=4"
-                    alt="Mainul Islam Anik"
+                    src="/images/profile-cutout.png?v=6"
+                    alt="Mainul Islam Anik — Key Account Strategist"
                     width={682}
                     height={1024}
                     loading="eager"
                     decoding="async"
                     onLoad={() => setImageReady(true)}
-                    className="block h-[80vh] max-h-[920px] min-h-[530px] w-auto max-w-none object-contain object-bottom sm:h-[85vh] lg:h-[92vh] lg:min-h-[670px]"
+                    className="block h-[68vh] max-h-[780px] min-h-[460px] w-auto max-w-none object-contain object-bottom brightness-[0.91] contrast-[1.09] saturate-[0.80] sm:h-[74vh] lg:h-[81vh] lg:min-h-[590px] lg:drop-shadow-[0_0_24px_rgba(59,130,246,0.30)] lg:drop-shadow-[0_-4px_14px_rgba(147,197,253,0.16)]"
                   />
                 </div>
               </div>
@@ -397,13 +409,23 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Deep Atmospheric Lower-Stage Vignette Mist (Replaces GPU-heavy CSS mask on iOS) */}
+        {/* z-[12]: Portrait-Localized Cool Cobalt Light Wrap (Preserves Backdrop Type Clarity) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[200px] lg:h-[230px]"
+          className="pointer-events-none absolute inset-0 z-[12] mix-blend-soft-light"
           style={{
             background:
-              "linear-gradient(to top, #0B0F19 0%, #0B0F19 16%, rgba(11,15,25,0.86) 40%, rgba(11,15,25,0.38) 70%, rgba(11,15,25,0) 100%)",
+              "radial-gradient(ellipse 30% 48% at 50% 52%, rgba(59,130,246,0.32) 0%, rgba(11,15,25,0.42) 64%, transparent 100%)",
+          }}
+        />
+
+        {/* z-[15]: Deep Multi-Stop Lower-Stage Atmospheric Mist (100% iOS Safari Safe Melt) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-[15] h-[250px] lg:h-[310px]"
+          style={{
+            background:
+              "linear-gradient(to top, #0B0F19 0%, #0B0F19 18%, rgba(11,15,25,0.92) 44%, rgba(11,15,25,0.52) 70%, rgba(11,15,25,0) 100%)",
           }}
         />
 
@@ -513,7 +535,7 @@ export function HeroSection() {
                   e.preventDefault();
                   scrollTo("#contact", -64);
                 }}
-                className="mt-2 inline-flex items-center gap-1 text-[9.5px] font-bold tracking-[0.2em] text-[#EDE3D2] uppercase transition-colors hover:text-[#8BB8FF]"
+                className="mt-2 inline-flex items-center gap-1 rounded-sm text-[9.5px] font-bold tracking-[0.2em] text-[#EDE3D2] uppercase transition-colors duration-200 hover:text-[#8BB8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F19]"
               >
                 <span>{portfolioData.identity.cityShort}</span>
                 <ArrowUpRight
@@ -653,7 +675,7 @@ export function HeroSection() {
                   e.preventDefault();
                   scrollTo("#practice", -64);
                 }}
-                className="editorial-link inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 border border-[#1E293B] bg-[#111827] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#EDE3D2] uppercase transition-colors hover:border-[#3B82F6] hover:text-[#8BB8FF] sm:h-auto sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]"
+                className="editorial-link inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 border border-[#1E293B] bg-[#111827] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#EDE3D2] uppercase transition-colors duration-200 hover:border-[#3B82F6] hover:text-[#8BB8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F19] sm:h-auto sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]"
               >
                 <span>
                   Explore <span className="hidden sm:inline">Selected </span>
@@ -670,7 +692,7 @@ export function HeroSection() {
                   id="hero-resume-cta"
                   href={portfolioData.identity.resumeUrl}
                   download={portfolioData.identity.resumeFilename}
-                  className="group inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#3B82F6] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#F8FAFC] uppercase shadow-[0_8px_24px_-8px_rgba(59,130,246,0.65)] transition-all duration-200 hover:bg-[#60A5FA] hover:shadow-[0_12px_28px_-8px_rgba(96,165,250,0.75)] sm:h-auto sm:w-auto sm:gap-2.5 sm:py-1.5 sm:pr-2.5 sm:pl-2 sm:text-[10.5px] sm:tracking-[0.16em]"
+                  className="group inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#3B82F6] px-3 text-xs font-bold tracking-[0.12em] whitespace-nowrap text-[#F8FAFC] uppercase shadow-[0_8px_24px_-8px_rgba(59,130,246,0.65)] transition-all duration-200 hover:bg-[#60A5FA] hover:shadow-[0_12px_28px_-8px_rgba(96,165,250,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BB8FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F19] sm:h-auto sm:w-auto sm:gap-2.5 sm:py-1.5 sm:pr-2.5 sm:pl-2 sm:text-[10.5px] sm:tracking-[0.16em]"
                 >
                   <span className="hidden rounded-full bg-[#0B0F19]/35 px-2 py-0.5 text-[9px] font-bold tracking-[0.1em] text-[#EDE3D2] sm:inline-block">
                     PDF
@@ -692,7 +714,7 @@ export function HeroSection() {
                 e.preventDefault();
                 scrollTo("#about", -64);
               }}
-              className="hidden shrink-0 items-center gap-2 justify-self-end text-[10px] font-semibold tracking-[0.2em] whitespace-nowrap text-[#B8B2A6] uppercase transition-colors hover:text-[#8BB8FF] lg:inline-flex"
+              className="hidden shrink-0 items-center gap-2 justify-self-end rounded-sm text-[10px] font-semibold tracking-[0.2em] whitespace-nowrap text-[#B8B2A6] uppercase transition-colors duration-200 hover:text-[#8BB8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F19] lg:inline-flex"
             >
               <ArrowDown
                 className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]"
