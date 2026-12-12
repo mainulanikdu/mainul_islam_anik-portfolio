@@ -17,21 +17,24 @@ export function JellyScrollEffect() {
     registerGsapPlugins();
 
     const proxy = { skew: 0 };
-    const clamp = gsap.utils.clamp(-2.2, 2.2);
-    const targets = gsap.utils.toArray<HTMLElement>("[data-reveal-item]");
+    const clamp = gsap.utils.clamp(-5, 5);
+    const targets = gsap.utils.toArray<HTMLElement>(
+      "#main-content > section, footer#contact"
+    );
 
     if (!targets.length) return;
 
+    gsap.set(targets, { transformOrigin: "center center", force3D: true });
     const skewSetter = gsap.quickSetter(targets, "skewY", "deg");
 
     const trigger = ScrollTrigger.create({
       onUpdate: (self) => {
-        const skew = clamp(self.getVelocity() / -320);
+        const skew = clamp(self.getVelocity() / -140);
         if (Math.abs(skew) > Math.abs(proxy.skew)) {
           proxy.skew = skew;
           gsap.to(proxy, {
             skew: 0,
-            duration: 0.75,
+            duration: 0.8,
             ease: "power3.out",
             overwrite: true,
             onUpdate: () => skewSetter(proxy.skew),
@@ -42,7 +45,7 @@ export function JellyScrollEffect() {
 
     return () => {
       trigger.kill();
-      gsap.set(targets, { clearProps: "skewY" });
+      gsap.set(targets, { clearProps: "skewY,transformOrigin" });
     };
   }, []);
 
