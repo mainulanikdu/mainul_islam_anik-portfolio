@@ -7,12 +7,14 @@ import { SkillsShowcaseSection } from "@/components/sections/SkillsShowcaseSecti
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { PracticeSection } from "@/components/sections/PracticeSection";
 import { ContactFooterSection } from "@/components/sections/ContactFooterSection";
+import { JellyScrollEffect } from "@/components/ui/JellyScrollEffect";
 
 export default function HomePage() {
   return (
     <div className="min-h-[100svh] bg-[#0B0F19] text-[#F8FAFC]">
       <Navbar />
       <main id="main-content">
+        <JellyScrollEffect />
         <HeroSection />
         <AboutChronologySection />
         <KineticMarquee />
