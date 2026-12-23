@@ -75,7 +75,7 @@ export function ExperienceSection() {
         05
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-[1480px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12 lg:py-12">
         {/* Chapter Folio */}
         <div data-reveal-item>
           <SectionFolio
@@ -86,7 +86,7 @@ export function ExperienceSection() {
         </div>
 
         {/* Editorial Spread Header */}
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
@@ -98,18 +98,18 @@ export function ExperienceSection() {
               </span>
             </div>
 
-            <h2 id="experience-heading" className="mt-4 flex flex-col gap-1">
+            <h2 id="experience-heading" className="mt-3 flex flex-col gap-1">
               <span className="block overflow-hidden">
-                <span data-headline-line className="font-display block text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                <span data-headline-line className="font-display block text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   CAREER
                 </span>
               </span>
               <span className="block overflow-hidden">
                 <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
-                  <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                  <span className="font-editorial text-[clamp(2.5rem,5.8vw,4.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     in
                   </span>
-                  <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span className="font-display text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     PROGRESS<span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
@@ -121,9 +121,9 @@ export function ExperienceSection() {
             data-reveal-item
             className="border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
-            <p className="text-[15.5px] leading-[1.75] text-[#94A3B8]">
+            <p className="text-[14.5px] leading-[1.65] text-[#94A3B8]">
               {portfolioData.experience.subtitle}{" "}
-              <span className="font-editorial text-[19px] italic text-[#93B4E8]">
+              <span className="font-editorial text-[18px] italic text-[#93B4E8]">
                 Three chapters, one enduring focus: measurable commercial
                 outcomes.
               </span>
@@ -134,7 +134,7 @@ export function ExperienceSection() {
         {/* Interactive Showcase Frame (Inspired by shajedulkabir.me #experience) */}
         <div
           data-reveal-item
-          className="relative mt-12 overflow-hidden border border-[#1E293B] bg-[#111827]"
+          className="relative mt-5 overflow-hidden border border-[#1E293B] bg-[#111827]"
         >
           {/* Ambient Electric Cobalt Atmospheric Glow */}
           <div
@@ -147,7 +147,7 @@ export function ExperienceSection() {
           />
 
           {/* Top Bar Inside Showcase */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] bg-[#0B0F19]/65 px-5 py-3.5 sm:px-8">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] bg-[#0B0F19]/65 px-4 py-2.5 sm:px-7">
             <span className="folio-label text-[#94A3B8]">
               MAINUL <span className="mx-1 text-[#334155]">/</span> Professional
               Chapters
@@ -166,10 +166,10 @@ export function ExperienceSection() {
           {/* 12-Column Interactive Split: Active Role Dossier (7 cols) + Role Tabs (5 cols) */}
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
             {/* LEFT: Active Role Detail Panel */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:min-h-[470px] lg:border-r lg:border-[#1E293B] lg:p-10">
+            <div className="flex flex-col justify-between p-4 sm:p-6 lg:col-span-7 lg:min-h-[380px] lg:border-r lg:border-[#1E293B] lg:p-7">
               <div ref={detailPanelRef} key={activeRole.id}>
                 {/* Eyebrow + Badge + Period */}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <span className="folio-label text-[#60A5FA]">
                     {activeRole.index} / Professional Experience
                   </span>
@@ -179,13 +179,13 @@ export function ExperienceSection() {
                 </div>
 
                 {/* Company / Chapter Display Title */}
-                <h3 className="font-display mt-5 text-[clamp(2.4rem,4.8vw,3.9rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
+                <h3 className="font-display mt-3 text-[clamp(2.15rem,4.4vw,3.4rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
                   {activeRole.company}
                 </h3>
 
                 {/* Italic Role Subtitle + Dates + Location */}
-                <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
-                  <span className="font-editorial text-[clamp(1.45rem,2.3vw,1.95rem)] leading-tight italic text-[#93B4E8]">
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span className="font-editorial text-[clamp(1.35rem,2.1vw,1.8rem)] leading-tight italic text-[#93B4E8]">
                     {activeRole.role}
                   </span>
                   <span className="folio-label text-[#94A3B8]">
@@ -203,23 +203,23 @@ export function ExperienceSection() {
                 </div>
 
                 {/* Executive Role Summary */}
-                <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[#94A3B8]">
+                <p className="mt-3 max-w-[58ch] text-[14px] leading-[1.62] text-[#94A3B8]">
                   {activeRole.summary}
                 </p>
 
                 {/* Numbered Selected Contributions */}
-                <div className="mt-7 border-t border-[#1E293B] pt-6">
+                <div className="mt-4 border-t border-[#1E293B] pt-4">
                   <span className="folio-label text-[#64748B]">
                     Selected Contributions &amp; Impact
                   </span>
 
-                  <ol className="mt-4 divide-y divide-[#1E293B]/80 border-b border-[#1E293B]/80">
+                  <ol className="mt-2.5 divide-y divide-[#1E293B]/80 border-b border-[#1E293B]/80">
                     {activeRole.highlights.map((highlight) => (
                       <li
                         key={highlight.index}
-                        className="flex items-start gap-3.5 py-3 text-[14px] leading-[1.62] text-[#CBD5E1]"
+                        className="flex items-start gap-3 py-2 text-[13.5px] leading-[1.55] text-[#CBD5E1]"
                       >
-                        <span className="font-display mt-0.5 shrink-0 text-lg leading-none font-black text-[#3B82F6]">
+                        <span className="font-display mt-0.5 shrink-0 text-base leading-none font-black text-[#3B82F6]">
                           {highlight.index}
                         </span>
                         <span>{highlight.text}</span>
@@ -229,11 +229,11 @@ export function ExperienceSection() {
                 </div>
 
                 {/* Deliverables / Focus Tags */}
-                <div className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-1.5">
                   {activeRole.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[#1E293B] bg-[#0B0F19] px-3 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase"
+                      className="border border-[#1E293B] bg-[#0B0F19] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase"
                     >
                       {tag}
                     </span>

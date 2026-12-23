@@ -59,6 +59,16 @@ const MAIN_CURVE_D =
 const BASELINE_CURVE_D =
   "M 0 176 C 140 174, 240 167, 360 158 C 480 149, 620 140, 720 132 C 830 124, 900 118, 960 114";
 
+// Staggered sticky offsets (literal strings so Tailwind JIT picks them up).
+// Each step equals the folder header strip height (52px mobile / 60px desktop),
+// so every previous tab stays crisply visible above the card folding over it.
+const FOLDER_STICKY_CLASSES = [
+  "top-[74px] z-10 lg:top-[96px]",
+  "top-[126px] z-20 lg:top-[156px]",
+  "top-[178px] z-30 lg:top-[216px]",
+  "top-[230px] z-40 lg:top-[276px]",
+] as const;
+
 export function GrowthEngineSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const chartRef = useRef<HTMLDivElement | null>(null);
@@ -68,19 +78,85 @@ export function GrowthEngineSection() {
   const progressClipRectRef = useRef<SVGRectElement | null>(null);
   const quadClipRectRef = useRef<SVGRectElement | null>(null);
   const dropLineRef = useRef<SVGLineElement | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const activeIndexRef = useRef<number>(0);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const { scrollTo } = useSmoothScroll();
   const { playTick } = useSound();
 
-  const handleSelectStage = (idx: number) => {
+  // Scroll so the chosen folder card lands exactly on its sticky offset
+  const scrollToCard = (idx: number) => {
+    const deck = deckRef.current;
+    const card = cardRefs.current[idx];
+    if (!deck || !card) return;
+
+    const gap = parseFloat(window.getComputedStyle(deck).rowGap) || 0;
+    let naturalTop = deck.getBoundingClientRect().top + window.scrollY;
+    for (let j = 0; j < idx; j++) {
+      naturalTop += (cardRefs.current[j]?.offsetHeight ?? 0) + gap;
+    }
+    const stickyTop = parseFloat(window.getComputedStyle(card).top) || 0;
+    scrollTo(Math.max(0, Math.round(naturalTop - stickyTop + 2)));
+  };
+
+  const handleSelectStage = (idx: number, fromDeck = false) => {
     playTick();
+    activeIndexRef.current = idx;
     setActiveIndex(idx);
+
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if (fromDeck || isDesktop) scrollToCard(idx);
   };
 
   useSectionReveal(sectionRef);
 
   const { stages, metrics, subtitle } = portfolioData.lifecycle;
   const activeNode = VELOCITY_NODES[activeIndex] ?? VELOCITY_NODES[0];
+
+  // Passive scroll sync: the topmost stuck folder card drives the Velocity Curve (silent, no SFX)
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+
+    let rafId = 0;
+    let inView = false;
+
+    const compute = () => {
+      rafId = 0;
+      let next = 0;
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const stickyTop = parseFloat(window.getComputedStyle(card).top) || 0;
+        if (card.getBoundingClientRect().top <= stickyTop + 4) next = i;
+      });
+      if (next !== activeIndexRef.current) {
+        activeIndexRef.current = next;
+        setActiveIndex(next);
+      }
+    };
+
+    const onScroll = () => {
+      if (!inView || rafId) return;
+      rafId = window.requestAnimationFrame(compute);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) onScroll();
+    });
+    observer.observe(deck);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // Draw the main velocity curve in via GSAP strokeDashoffset when scrolled into view
   useEffect(() => {
@@ -191,7 +267,7 @@ export function GrowthEngineSection() {
         03
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-[1480px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12 lg:py-12">
         {/* Chapter Folio */}
         <div data-reveal-item>
           <SectionFolio
@@ -201,9 +277,10 @@ export function GrowthEngineSection() {
           />
         </div>
 
-        {/* Asymmetric Editorial Header + Commercial Metrics Ledger */}
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div data-reveal-item className="lg:col-span-6">
+        {/* Split Layout: Sticky Header + Velocity Curve (left ~45%) · Sticky Stacking Folder Deck (right ~55%) */}
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-10 xl:gap-12">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div data-reveal-item>
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
                 ✦
@@ -216,19 +293,19 @@ export function GrowthEngineSection() {
 
             <h2
               id="growth-heading"
-              className="mt-4 flex flex-col gap-1 will-change-transform"
+              className="mt-3 flex flex-col gap-1 will-change-transform"
             >
               <span className="block overflow-hidden">
-                <span data-headline-line className="font-display block text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                <span data-headline-line className="font-display block text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4] lg:text-[clamp(3rem,4.6vw,4.8rem)]">
                   ACCOUNT
                 </span>
               </span>
               <span className="block overflow-hidden">
                 <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
-                  <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                  <span className="font-editorial text-[clamp(2.5rem,5.8vw,4.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8] lg:text-[clamp(2.5rem,3.8vw,4rem)]">
                     Growth
                   </span>
-                  <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span className="font-display text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4] lg:text-[clamp(3rem,4.6vw,4.8rem)]">
                     ENGINE<span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
@@ -236,43 +313,21 @@ export function GrowthEngineSection() {
             </h2>
           </div>
 
-          <div data-reveal-item className="flex flex-col gap-6 lg:col-span-6">
-            <p className="max-w-[58ch] text-[15.5px] leading-[1.75] text-[#94A3B8]">
-              {subtitle}
-            </p>
+          <p
+            data-reveal-item
+            className="mt-3.5 max-w-[58ch] text-[14.5px] leading-[1.65] text-[#94A3B8] lg:mt-4"
+          >
+            {subtitle}
+          </p>
 
-            {/* 4-Cell Commercial Metrics Strip (1px #1E293B Hairline Grid) */}
-            <div className="grid grid-cols-2 gap-px border border-[#1E293B] bg-[#1E293B] sm:grid-cols-4">
-              {metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="group flex flex-col justify-between bg-[#111827] p-4 transition-colors duration-200 hover:bg-[#161F33]"
-                >
-                  <span className="font-display text-[clamp(1.9rem,2.6vw,2.45rem)] leading-none font-black text-[#F3DEC4] transition-colors group-hover:text-[#60A5FA]">
-                    {metric.value}
-                  </span>
-                  <div className="mt-3">
-                    <span className="block text-[10px] font-bold tracking-[0.16em] text-[#60A5FA] uppercase">
-                      {metric.label}
-                    </span>
-                    <span className="mt-0.5 block text-[11.5px] leading-snug text-[#94A3B8]">
-                      {metric.detail}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Interactive Account Velocity & Retention Curve (Linked to Stages 01–04) */}
+        {/* Interactive Account Velocity & Retention Curve (Linked live to the Folder Deck) */}
         <div
           ref={chartRef}
           data-reveal-item
-          className="mt-10 overflow-hidden border border-[#1E293B] bg-[#0E1525] sm:mt-12"
+          className="mt-4 overflow-hidden border border-[#1E293B] bg-[#0E1525] lg:mt-5"
         >
           {/* Telemetry Top Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19]/85 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19]/85 px-4 py-2 sm:px-5">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
@@ -281,7 +336,7 @@ export function GrowthEngineSection() {
               <span className="font-mono text-[9.5px] font-bold tracking-[0.18em] text-[#EDE3D2] uppercase sm:text-[10px]">
                 Account Velocity Curve
               </span>
-              <span className="hidden font-mono text-[9px] tracking-[0.14em] text-[#64748B] uppercase md:inline">
+              <span className="hidden font-mono text-[9px] tracking-[0.14em] text-[#64748B] uppercase md:inline lg:hidden 2xl:inline">
                 {"//"} Strategic vs. Baseline
               </span>
             </div>
@@ -292,18 +347,18 @@ export function GrowthEngineSection() {
               </span>
               <span
                 aria-hidden="true"
-                className="hidden text-[#334155] sm:inline"
+                className="hidden text-[#334155] sm:inline lg:hidden xl:inline"
               >
                 /
               </span>
-              <span className="hidden border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-2 py-0.5 font-mono text-[9px] font-bold text-[#EDE3D2] sm:inline-block">
+              <span className="hidden border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-2 py-0.5 font-mono text-[9px] font-bold text-[#EDE3D2] sm:inline-block lg:hidden xl:inline-block">
                 {activeNode.tag}
               </span>
             </div>
           </div>
 
           {/* Compact Swiss-Grid Interactive SVG Stage */}
-          <div className="relative h-[184px] w-full sm:h-[206px]">
+          <div className="relative h-[164px] w-full sm:h-[180px] lg:h-[168px] xl:h-[184px]">
             {/* Minimal Monospace Y-Axis Grid Coordinates */}
             <div
               aria-hidden="true"
@@ -516,7 +571,6 @@ export function GrowthEngineSection() {
                     key={node.step}
                     type="button"
                     onClick={() => handleSelectStage(idx)}
-                    onMouseEnter={() => setActiveIndex(idx)}
                     aria-pressed={isActive}
                     aria-label={`Select stage ${node.step}: ${node.metric}`}
                     className="group relative flex h-full w-full cursor-pointer flex-col justify-end px-2 pb-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#3B82F6] sm:px-4 sm:pb-2"
@@ -537,156 +591,218 @@ export function GrowthEngineSection() {
           </div>
         </div>
 
-        {/* Architectural 4-Column Process Pillars (01–04) */}
-        <div
-          data-growth-grid
-          className="mt-6 grid grid-cols-1 gap-px border border-[#1E293B] bg-[#1E293B] md:grid-cols-2 xl:grid-cols-4"
-        >
-          {stages.map((stage, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <article
-                key={stage.step}
-                data-reveal-item data-reveal-delay="2"
-                onPointerMove={handleSpotlightMove}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => handleSelectStage(idx)}
-                className={`spotlight-surface group relative flex cursor-pointer flex-col justify-between overflow-hidden p-6 transition-colors duration-300 sm:p-7 ${
-                  isActive
-                    ? "bg-[#111827]"
-                    : "bg-[#0B0F19] hover:bg-[#111827]/85"
-                }`}
-              >
-                {/* Top Electric Cobalt Active Rail */}
+            {/* Compact 4-Cell Commercial Metrics Ledger inside sticky left column */}
+            <div
+              data-reveal-item
+              className="mt-4 grid grid-cols-2 gap-px border border-[#1E293B] bg-[#1E293B] sm:grid-cols-4 lg:grid-cols-2"
+            >
+              {metrics.map((metric) => (
                 <div
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 top-0 h-[2px] transition-all duration-300 ${
-                    isActive
-                      ? "bg-[#3B82F6] shadow-[0_0_14px_rgba(59,130,246,0.9)]"
-                      : "bg-transparent group-hover:bg-[#3B82F6]/50"
-                  }`}
-                />
-
-                {/* Subtle Corner Ambient Glow on Active Pillar */}
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full transition-opacity duration-300 ${
-                    isActive ? "opacity-100" : "opacity-0 group-hover:opacity-60"
-                  }`}
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 72%)",
-                  }}
-                />
-
-                <div className="relative z-10">
-                  {/* Index + Stage Ratio */}
-                  <div className="flex items-center justify-between border-b border-[#1E293B] pb-4">
-                    <span
-                      className={`font-display text-4xl leading-none font-black transition-colors duration-200 ${
-                        isActive
-                          ? "text-[#3B82F6]"
-                          : "text-[#334155] group-hover:text-[#60A5FA]"
-                      }`}
-                    >
-                      {stage.step}
+                  key={metric.label}
+                  className="group flex flex-col justify-between bg-[#111827] p-3 transition-colors duration-200 hover:bg-[#161F33]"
+                >
+                  <span className="font-display text-[clamp(1.65rem,2.2vw,2.15rem)] leading-none font-black text-[#F3DEC4] transition-colors group-hover:text-[#60A5FA]">
+                    {metric.value}
+                  </span>
+                  <div className="mt-1.5">
+                    <span className="block text-[9.5px] font-bold tracking-[0.15em] text-[#60A5FA] uppercase">
+                      {metric.label}
                     </span>
-
-                    <span className="folio-label text-[#64748B]">
-                      {stage.step} / 0{stages.length}
+                    <span className="mt-0.5 block text-[11px] leading-snug text-[#94A3B8]">
+                      {metric.detail}
                     </span>
                   </div>
-
-                  {/* Domain Accent in Instrument Serif Italic */}
-                  <p className="font-editorial mt-5 text-[19px] leading-none italic text-[#93B4E8]">
-                    {stage.domain}
-                  </p>
-
-                  {/* Stage Title */}
-                  <h3 className="font-display mt-2 text-[clamp(1.7rem,2.2vw,2.15rem)] leading-[0.96] font-extrabold tracking-[0.01em] text-[#F3DEC4]">
-                    {stage.title}
-                  </h3>
-
-                  {/* Stage Narrative */}
-                  <p className="mt-3.5 text-[13.5px] leading-[1.68] text-[#94A3B8]">
-                    {stage.description}
-                  </p>
                 </div>
-
-                {/* Operational Focus Deliverables */}
-                <div className="relative z-10 mt-6 border-t border-[#1E293B] pt-5">
-                  <span className="text-[10px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
-                    Operational Focus
-                  </span>
-
-                  <ol className="mt-3 flex flex-col gap-2.5">
-                    {stage.focusPoints.map((point) => (
-                      <li
-                        key={point.index}
-                        className="flex items-start gap-2.5 text-[13px] leading-[1.55] text-[#CBD5E1]"
-                      >
-                        <span className="mt-0.5 shrink-0 font-mono text-[10.5px] font-semibold text-[#3B82F6]">
-                          {point.index}
-                        </span>
-                        <span>{point.text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Bottom Lifecycle Continuity Strip */}
-        <div
-          data-reveal-item
-          className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#1E293B] bg-[#111827]/70 px-5 py-4 sm:px-6"
-        >
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {stages.map((stage, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <React.Fragment key={stage.step}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectStage(idx)}
-                    className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.16em] uppercase transition-colors ${
-                      isActive
-                        ? "text-[#60A5FA]"
-                        : "text-[#64748B] hover:text-[#F8FAFC]"
-                    }`}
-                  >
-                    <span className="font-mono text-[#3B82F6]">
-                      {stage.step}
-                    </span>
-                    <span>{stage.domain}</span>
-                  </button>
-                  {idx < stages.length - 1 && (
-                    <ArrowRight
-                      className="h-3 w-3 text-[#334155]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
-          <a
-            href="#experience"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo("#experience", -64);
-            }}
-            className="editorial-link inline-flex shrink-0 items-center gap-1.5 py-0.5 text-[10.5px] font-bold tracking-[0.18em] text-[#F8FAFC] uppercase transition-colors hover:text-[#60A5FA]"
-          >
-            <span>See Career Execution</span>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 text-[#3B82F6]"
-              aria-hidden="true"
-            />
-          </a>
+          {/* RIGHT COLUMN: Sticky Stacking Folder Deck + Continuity Strip */}
+          <div className="flex min-w-0 flex-col gap-4">
+            <div
+              ref={deckRef}
+              data-reveal-item
+              data-growth-grid
+              className="relative flex flex-col gap-2.5 lg:gap-3 lg:pb-4"
+            >
+              {stages.map((stage, idx) => {
+                const isActive = idx === activeIndex;
+                const isPassed = idx < activeIndex;
+                const folderName =
+                  VELOCITY_NODES[idx]?.shortLabel.split(" ").slice(1).join(" ") ??
+                  stage.domain;
+                return (
+                  <article
+                    key={stage.step}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    onPointerMove={handleSpotlightMove}
+                    className={`spotlight-surface group !sticky ${FOLDER_STICKY_CLASSES[idx]} flex flex-col overflow-hidden border border-[#1E293B] bg-[#0E1525] shadow-[0_-16px_40px_rgba(0,0,0,0.55)] transition-[border-color] duration-300 ${
+                      isActive ? "border-t-[#3B82F6]/35" : ""
+                    }`}
+                  >
+                    {/* Machined Folder Tab Header Strip (52px mobile / 60px desktop = exact stagger step) */}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStage(idx, true)}
+                      aria-pressed={isActive}
+                      aria-label={`Open stage ${stage.step}: ${stage.title}`}
+                      className="relative z-10 flex h-[52px] w-full shrink-0 items-center justify-between gap-3 border-b border-[#1E293B] bg-[#111A2E] px-4 text-left transition-colors duration-200 hover:bg-[#15203A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#3B82F6] sm:px-5 lg:h-[60px]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 top-0 h-[2px] transition-all duration-300 ${
+                          isActive
+                            ? "bg-[#3B82F6] shadow-[0_0_14px_rgba(59,130,246,0.9)]"
+                            : "bg-transparent group-hover:bg-[#3B82F6]/40"
+                        }`}
+                      />
+
+                      <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <span
+                          className={`font-display text-[24px] leading-none font-black transition-colors duration-300 lg:text-[28px] ${
+                            isActive
+                              ? "text-[#3B82F6]"
+                              : isPassed
+                                ? "text-[#60A5FA]/70"
+                                : "text-[#334155]"
+                          }`}
+                        >
+                          {stage.step}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-[11px] text-[#334155]"
+                        >
+                          {"//"}
+                        </span>
+                        <span
+                          className={`truncate font-mono text-[11px] font-bold tracking-[0.2em] uppercase transition-colors duration-300 sm:text-[12px] ${
+                            isActive ? "text-[#EDE3D2]" : "text-[#B8B2A6]"
+                          }`}
+                        >
+                          {folderName}
+                        </span>
+                        <span className="font-editorial hidden truncate text-[15px] italic text-[#93B4E8]/80 sm:inline">
+                          — {stage.domain}
+                        </span>
+                      </span>
+
+                      <span className="flex shrink-0 items-center gap-2.5">
+                        <span className="folio-label hidden text-[#64748B] sm:inline">
+                          {stage.step} / 0{stages.length}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                            isActive
+                              ? "bg-[#3B82F6] shadow-[0_0_8px_rgba(59,130,246,0.95)]"
+                              : "bg-[#334155]"
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {/* Subtle Corner Ambient Glow on Active Folder */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full transition-opacity duration-300 ${
+                        isActive ? "opacity-100" : "opacity-0"
+                      }`}
+                      style={{
+                        background:
+                          "radial-gradient(circle, rgba(59,130,246,0.16) 0%, transparent 72%)",
+                      }}
+                    />
+
+                    {/* Folder Body */}
+                    <div className="relative z-10 flex flex-col p-3.5 sm:p-4 lg:p-5">
+                      <p className="font-editorial text-[16px] leading-none italic text-[#93B4E8] sm:hidden">
+                        {stage.domain}
+                      </p>
+                      <h3 className="font-display mt-1 text-[clamp(1.35rem,2vw,1.9rem)] leading-[0.96] font-extrabold tracking-[0.01em] text-[#F3DEC4] sm:mt-0">
+                        {stage.title}
+                      </h3>
+                      <p className="mt-1.5 text-[12.5px] leading-[1.55] text-[#94A3B8] sm:mt-2 sm:text-[13px] sm:leading-[1.6]">
+                        {stage.description}
+                      </p>
+
+                      <div className="mt-3 border-t border-[#1E293B] pt-2.5 sm:mt-3.5 sm:pt-3">
+                        <span className="text-[9.5px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
+                          Operational Focus
+                        </span>
+                        <ol className="mt-2 flex flex-col gap-1.5">
+                          {stage.focusPoints.map((point) => (
+                            <li
+                              key={point.index}
+                              className="flex items-start gap-2 text-[12px] leading-[1.45] text-[#CBD5E1] sm:text-[12.5px] sm:leading-[1.5]"
+                            >
+                              <span className="mt-0.5 shrink-0 font-mono text-[10px] font-semibold text-[#3B82F6]">
+                                {point.index}
+                              </span>
+                              <span>{point.text}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Bottom Lifecycle Continuity Strip */}
+            <div
+              data-reveal-item
+              className="flex flex-col gap-1 border border-[#1E293B] bg-[#111827]/70 px-4 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
+            >
+              <div className="no-scrollbar flex flex-nowrap items-center gap-x-2 overflow-x-auto sm:flex-wrap sm:overflow-visible sm:gap-x-3">
+                {stages.map((stage, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <React.Fragment key={stage.step}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectStage(idx, true)}
+                        className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.15em] whitespace-nowrap uppercase transition-colors ${
+                          isActive
+                            ? "text-[#60A5FA]"
+                            : "text-[#64748B] hover:text-[#F8FAFC]"
+                        }`}
+                      >
+                        <span className="font-mono text-[#3B82F6]">
+                          {stage.step}
+                        </span>
+                        <span>{stage.domain}</span>
+                      </button>
+                      {idx < stages.length - 1 && (
+                        <ArrowRight
+                          className="h-3 w-3 shrink-0 text-[#334155]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              <a
+                href="#experience"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("#experience", -64);
+                }}
+                className="editorial-link inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-[10.5px] font-bold tracking-[0.18em] text-[#F8FAFC] uppercase transition-colors hover:text-[#60A5FA]"
+              >
+                <span>See Career Execution</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 text-[#3B82F6]"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

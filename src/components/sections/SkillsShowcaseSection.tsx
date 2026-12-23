@@ -377,7 +377,7 @@ export function SkillsShowcaseSection() {
         04
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-[1480px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12 lg:py-12">
         {/* Chapter Folio */}
         <div data-reveal-item>
           <SectionFolio
@@ -388,7 +388,7 @@ export function SkillsShowcaseSection() {
         </div>
 
         {/* Editorial Header */}
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
@@ -400,18 +400,18 @@ export function SkillsShowcaseSection() {
               </span>
             </div>
 
-            <h2 id="skills-heading" className="mt-4 flex flex-col gap-1">
+            <h2 id="skills-heading" className="mt-3 flex flex-col gap-1">
               <span className="block overflow-hidden">
-                <span data-headline-line className="font-display block text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                <span data-headline-line className="font-display block text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                   CAPABILITIES
                 </span>
               </span>
               <span className="block overflow-hidden">
                 <span data-headline-line="1" className="flex flex-wrap items-baseline gap-x-4">
-                  <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
+                  <span className="font-editorial text-[clamp(2.5rem,5.8vw,4.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#93B4E8]">
                     in
                   </span>
-                  <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span className="font-display text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     MOTION<span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
@@ -421,9 +421,9 @@ export function SkillsShowcaseSection() {
 
           <div
             data-reveal-item
-            className="flex flex-col justify-between gap-4 border-l border-[#1E293B] pl-5 lg:col-span-5"
+            className="flex flex-col justify-between gap-3 border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
-            <p className="text-[15px] leading-[1.75] text-[#94A3B8]">
+            <p className="text-[14.5px] leading-[1.65] text-[#94A3B8]">
               {portfolioData.competencies.subtitle}
             </p>
             <div className="flex items-center gap-4 text-[10.5px] font-semibold tracking-[0.18em] text-[#64748B] uppercase">
@@ -443,7 +443,7 @@ export function SkillsShowcaseSection() {
           data-reveal-item
           role="tablist"
           aria-label="Filter capabilities stream"
-          className="no-scrollbar -mx-5 mt-10 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="no-scrollbar -mx-5 mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-2.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         >
           <span className="folio-label mr-2 shrink-0 whitespace-nowrap text-[#64748B]">
             01 / Filter
@@ -473,10 +473,10 @@ export function SkillsShowcaseSection() {
         {/* INTERACTIVE 3D MULTI-DEPTH Z-AXIS STAGE */}
         <div
           data-reveal-item
-          className="mt-8 overflow-hidden border border-[#1E293B] bg-[#0B0F19]"
+          className="mt-4 overflow-hidden border border-[#1E293B] bg-[#0B0F19]"
         >
           {/* Stage Top Telemetry Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#111827]/80 px-4 py-3 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#111827]/80 px-4 py-2.5 sm:px-7">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
@@ -496,10 +496,10 @@ export function SkillsShowcaseSection() {
             </span>
           </div>
 
-          {/* 3D Perspective Viewport (Clean mobile framing h-[300px] sm:h-[380px] lg:h-[480px]) */}
+          {/* 3D Perspective Viewport (Clean mobile framing h-[250px] sm:h-[310px] lg:h-[350px]) */}
           <div
             ref={stageRef}
-            className="relative flex h-[300px] w-full items-center justify-center overflow-hidden bg-[#080C15] sm:h-[380px] lg:h-[480px]"
+            className="relative flex h-[250px] w-full items-center justify-center overflow-hidden bg-[#080C15] sm:h-[310px] lg:h-[350px]"
             style={{ perspective: "1100px" }}
           >
             {/* Lightweight Three.js WebGL Z-Axis Particle Field */}
@@ -512,7 +512,7 @@ export function SkillsShowcaseSection() {
             {/* Soft Center Electric Cobalt Depth Aura */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 z-[1] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[390px] sm:w-[390px] lg:h-[460px] lg:w-[460px]"
+              className="pointer-events-none absolute top-1/2 left-1/2 z-[1] h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[340px] sm:w-[340px] lg:h-[390px] lg:w-[390px]"
               style={{
                 background:
                   "radial-gradient(circle, rgba(59,130,246,0.22) 0%, rgba(29,78,216,0.06) 52%, transparent 74%)",
@@ -547,7 +547,7 @@ export function SkillsShowcaseSection() {
                     flowRefs.current[i] = el;
                   }}
                   aria-hidden={i !== safeActiveIndex}
-                  className="font-display pointer-events-none absolute top-1/2 left-1/2 px-3 text-center text-[clamp(2.4rem,7.6vw,6rem)] leading-[0.9] font-black tracking-[-0.015em] whitespace-nowrap text-[#F3DEC4] [text-shadow:0_8px_40px_rgba(59,130,246,0.42)] will-change-transform"
+                  className="font-display pointer-events-none absolute top-1/2 left-1/2 px-3 text-center text-[clamp(2.4rem,7.6vw,5.4rem)] leading-[0.9] font-black tracking-[-0.015em] whitespace-nowrap text-[#F3DEC4] [text-shadow:0_8px_40px_rgba(59,130,246,0.42)] will-change-transform"
                 >
                   {term.label}
                 </span>
@@ -556,7 +556,7 @@ export function SkillsShowcaseSection() {
 
             {/* Minimalist Single-Line Active Focal Caption */}
             {activeTerm && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 mx-auto flex max-w-[740px] items-center justify-center gap-3 px-5 text-center sm:bottom-6">
+              <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 mx-auto flex max-w-[740px] items-center justify-center gap-3 px-5 text-center sm:bottom-5">
                 <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.2em] text-[#60A5FA] uppercase">
                   {activeTerm.index} · {activeTerm.category}
                 </span>
@@ -572,7 +572,7 @@ export function SkillsShowcaseSection() {
             {/* Left Depth Axis Indicator (FAR <-> NEAR) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-5 left-5 z-20 hidden items-center gap-2.5 text-[9.5px] font-semibold tracking-[0.22em] text-[#64748B] uppercase md:flex"
+              className="pointer-events-none absolute bottom-4 left-5 z-20 hidden items-center gap-2.5 text-[9.5px] font-semibold tracking-[0.22em] text-[#64748B] uppercase md:flex"
             >
               <span>FAR</span>
               <span className="h-px w-10 bg-gradient-to-r from-[#1E293B] to-[#3B82F6]" />
@@ -582,14 +582,14 @@ export function SkillsShowcaseSection() {
             {/* Right Active Node Counter */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-5 bottom-5 z-20 hidden font-mono text-sm font-bold tracking-[0.14em] text-[#60A5FA] md:block"
+              className="pointer-events-none absolute right-5 bottom-4 z-20 hidden font-mono text-sm font-bold tracking-[0.14em] text-[#60A5FA] md:block"
             >
               {currentStr} / {totalStr}
             </div>
           </div>
 
           {/* Interactive HUD Transport Bar (Compact & thumb-friendly on mobile) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E293B] bg-[#111827] px-4 py-3.5 sm:px-7 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E293B] bg-[#111827] px-4 py-2.5 sm:px-7 sm:py-3">
             <div className="hidden items-center gap-3 sm:flex">
               <span className="folio-label text-[#64748B]">
                 The Technologies
@@ -647,7 +647,7 @@ export function SkillsShowcaseSection() {
         {/* 3 Flagship Commercial Pillars Summary Bar with 3D Architectural Artifacts */}
         <div
           data-reveal-item
-          className="mt-6 grid grid-cols-1 gap-px border border-[#1E293B] bg-[#1E293B] lg:grid-cols-3"
+          className="mt-4 grid grid-cols-1 gap-px border border-[#1E293B] bg-[#1E293B] lg:grid-cols-3"
         >
           {portfolioData.competencies.flagshipPillars.map((pillar, idx) => (
             <div
@@ -659,7 +659,7 @@ export function SkillsShowcaseSection() {
                 variant={PILLAR_ARTIFACTS[idx] ?? "vault"}
               />
 
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="folio-label text-[#8BB8FF]">
@@ -670,19 +670,19 @@ export function SkillsShowcaseSection() {
                     </span>
                   </div>
 
-                  <h3 className="font-display mt-3 text-2xl leading-tight font-extrabold tracking-[0.01em] text-[#EDE3D2]">
+                  <h3 className="font-display mt-2 text-2xl leading-tight font-extrabold tracking-[0.01em] text-[#EDE3D2]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2.5 text-[13.5px] leading-[1.68] text-[#B8B2A6]">
+                  <p className="mt-1.5 text-[13px] leading-[1.58] text-[#B8B2A6]">
                     {pillar.description}
                   </p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-[#1E293B] pt-4">
+                <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-[#1E293B] pt-3">
                   {pillar.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[#1E293B] bg-[#0B0F19] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#EDE3D2] uppercase"
+                      className="border border-[#1E293B] bg-[#0B0F19] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#EDE3D2] uppercase"
                     >
                       {tag}
                     </span>

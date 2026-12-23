@@ -240,7 +240,7 @@ export function PracticeSection() {
         WORK IN MOTION
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+      <div className="mx-auto max-w-[1480px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12 lg:py-12">
         {/* Chapter Folio */}
         <div data-reveal-item>
           <SectionFolio
@@ -251,7 +251,7 @@ export function PracticeSection() {
         </div>
 
         {/* Editorial Header */}
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div data-reveal-item className="lg:col-span-7">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="text-xs text-[#3B82F6]">
@@ -266,12 +266,12 @@ export function PracticeSection() {
             <h2
               ref={headlineRef}
               id="practice-heading"
-              className="mt-4 flex flex-col gap-1 will-change-transform"
+              className="mt-3 flex flex-col gap-1 will-change-transform"
             >
               <span className="block overflow-hidden">
                 <span
                   data-headline-line
-                  className="font-display block text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]"
+                  className="font-display block text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]"
                 >
                   THE WORK
                 </span>
@@ -281,10 +281,10 @@ export function PracticeSection() {
                   data-headline-line="1"
                   className="flex flex-wrap items-baseline gap-x-4"
                 >
-                  <span className="font-editorial text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#8BB8FF]">
+                  <span className="font-editorial text-[clamp(2.5rem,5.8vw,4.6rem)] leading-[0.88] font-light tracking-[-0.02em] italic text-[#8BB8FF]">
                     in
                   </span>
-                  <span className="font-display text-[clamp(3.25rem,7.6vw,6.1rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
+                  <span className="font-display text-[clamp(3rem,7.2vw,5.6rem)] leading-[0.90] font-black tracking-[-0.02em] text-[#F3DEC4]">
                     MOTION<span className="text-[#3B82F6]">.</span>
                   </span>
                 </span>
@@ -294,12 +294,12 @@ export function PracticeSection() {
 
           <div
             data-reveal-item
-            className="flex flex-col justify-between gap-4 border-l border-[#1E293B] pl-5 lg:col-span-5"
+            className="flex flex-col justify-between gap-3 border-l border-[#1E293B] pl-5 lg:col-span-5"
           >
-            <p className="text-[15px] leading-[1.75] text-[#B8B2A6]">
+            <p className="text-[14.5px] leading-[1.65] text-[#B8B2A6]">
               Commercial stewardship, B2B pipeline engineering, freelance
               product delivery, and institutional knowledge governance.{" "}
-              <span className="font-editorial text-[19px] italic text-[#8BB8FF]">
+              <span className="font-editorial text-[18px] italic text-[#8BB8FF]">
                 Hover to pause, swipe to flip, or open any dossier to inspect
                 deliverables.
               </span>
@@ -327,7 +327,7 @@ export function PracticeSection() {
             data-reveal-item
             role="tablist"
             aria-label="Select practice dossier"
-            className="no-scrollbar -mx-5 mt-10 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+            className="no-scrollbar -mx-5 mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-y border-[#1E293B] px-5 py-2.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
           >
             <span className="folio-label mr-2 shrink-0 whitespace-nowrap text-[#8E887E]">
               Archive Index /
@@ -360,7 +360,7 @@ export function PracticeSection() {
           <div
             data-reveal-item
             data-reveal-delay="2"
-            className="relative mt-8 sm:mt-12"
+            className="relative mt-5 sm:mt-6"
           >
             <div
               aria-hidden="true"
