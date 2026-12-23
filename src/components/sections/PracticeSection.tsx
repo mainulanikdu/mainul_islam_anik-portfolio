@@ -26,8 +26,7 @@ import { handleSpotlightMove } from "@/lib/spotlight";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { gsap } from "@/lib/gsap";
 
-const AUTO_FLIP_MS = 5000;
-const FLIP_DURATION_MS = 560;
+const DRAG_THRESHOLD_PX = 8;
 
 function subscribeReducedMotion(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -41,19 +40,45 @@ function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function mod(n: number, m: number) {
+  return ((n % m) + m) % m;
+}
+
+function shortestDelta(cardIdx: number, virtualIdx: number, count: number) {
+  let d = mod(cardIdx - virtualIdx, count);
+  if (d > count / 2) d -= count;
+  return d;
+}
+
 export function PracticeSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const orbitRef = useRef<HTMLDivElement | null>(null);
+  const watermarkRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const modalCardRef = useRef<HTMLDivElement | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
-  const touchStartYRef = useRef<number | null>(null);
-  const didSwipeRef = useRef<boolean>(false);
-  const leaveTimerRef = useRef<number | null>(null);
+
+  // Continuous unwrapped virtual index & target for seamless circular wrapping
+  const virtualIndexRef = useRef<number>(0);
+  const targetIndexRef = useRef<number>(0);
+  const rafRef = useRef<number | null>(null);
+  const isInViewRef = useRef<boolean>(false);
+
+  // Pointer drag / touch swipe state
+  const pointerDownRef = useRef<boolean>(false);
+  const pointerIdRef = useRef<number | null>(null);
+  const dragLockedRef = useRef<"none" | "horizontal" | "vertical">("none");
+  const dragStartXRef = useRef<number>(0);
+  const dragStartYRef = useRef<number>(0);
+  const dragStartVirtualRef = useRef<number>(0);
+  const lastPointerXRef = useRef<number>(0);
+  const lastPointerTimeRef = useRef<number>(0);
+  const velocityRef = useRef<number>(0);
+  const didDragRef = useRef<boolean>(false);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [isInView, setIsInView] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [selectedProject, setSelectedProject] =
     useState<PracticeShowcase | null>(null);
 
@@ -64,63 +89,119 @@ export function PracticeSection() {
   );
 
   const projects = portfolioData.practiceShowcases;
-  const totalCount = String(projects.length).padStart(2, "0");
+  const count = projects.length;
+  const totalCount = String(count).padStart(2, "0");
 
   useSectionReveal(sectionRef);
-
-  // Trigger auto-flip as soon as even 5% of the section is in view
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (leaveTimerRef.current) {
-        window.clearTimeout(leaveTimerRef.current);
-      }
-    };
-  }, []);
 
   const { lockScroll, unlockScroll } = useSmoothScroll();
   const { playTick } = useSound();
 
-  // Butter-smooth 3D Calendar Page-Flip (Zero GSAP/React state clash)
-  const goToCard = useCallback(
-    (nextIdx: number, userTriggered = true) => {
-      if (nextIdx === activeIndex) return;
-      if (userTriggered) playTick();
+  // Compute and apply curved 3D cylindrical arc transforms directly to card DOM nodes (60fps, zero React re-render overhead)
+  const applyCylinderTransforms = useCallback(
+    (vIdx: number) => {
+      const stageEl = stageRef.current;
+      const stageW = stageEl ? stageEl.clientWidth : 1024;
+      const isMobile = stageW < 640;
+      const isTablet = stageW >= 640 && stageW < 1024;
 
-      const prevIdx = activeIndex;
-      setLeavingIndex(prevIdx);
-      setActiveIndex(nextIdx);
+      const cardW = isMobile
+        ? stageW
+        : isTablet
+          ? Math.min(680, Math.round(stageW * 0.82))
+          : Math.min(760, Math.round(stageW * 0.7));
 
-      if (leaveTimerRef.current) {
-        window.clearTimeout(leaveTimerRef.current);
+      const spreadX = isMobile
+        ? cardW * 0.28
+        : isTablet
+          ? cardW * 0.5
+          : cardW * 0.58;
+      const maxAngle = isMobile ? 34 : isTablet ? 38 : 42;
+      const depthZ = isMobile ? 160 : isTablet ? 220 : 270;
+
+      for (let i = 0; i < count; i++) {
+        const card = cardRefs.current[i];
+        if (!card) continue;
+
+        const d = shortestDelta(i, vIdx, count);
+        const absD = Math.abs(d);
+
+        const angleDeg = -d * maxAngle;
+        const tx = Math.sin(d * (Math.PI / 2.25)) * spreadX;
+        const tz = (Math.cos(Math.min(absD, 2) * (Math.PI / 2)) - 1) * depthZ;
+        const scale = Math.max(0.72, 1 - absD * (isMobile ? 0.12 : 0.13));
+        const opacity =
+          absD >= 1.65
+            ? isMobile
+              ? 0.08
+              : 0.16
+            : Math.max(0.22, 1 - absD * (isMobile ? 0.56 : 0.42));
+        const zIndex = Math.round(40 - absD * 14);
+
+        card.style.width = `${cardW}px`;
+        card.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), 0px, ${tz.toFixed(1)}px) rotateY(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(zIndex);
+        card.style.pointerEvents = absD > 1.5 ? "none" : "auto";
       }
-      leaveTimerRef.current = window.setTimeout(() => {
-        setLeavingIndex(null);
-      }, FLIP_DURATION_MS);
     },
-    [activeIndex, playTick]
+    [count]
   );
 
-  const handlePrev = useCallback(() => {
-    const prevIdx = activeIndex === 0 ? projects.length - 1 : activeIndex - 1;
-    goToCard(prevIdx, true);
-  }, [activeIndex, projects.length, goToCard]);
+  // Smooth spring/lerp animation loop toward targetIndexRef
+  const startSettleLoop = useCallback(() => {
+    if (rafRef.current !== null) return;
 
-  const handleNext = useCallback(() => {
-    const nextIdx = activeIndex === projects.length - 1 ? 0 : activeIndex + 1;
-    goToCard(nextIdx, true);
-  }, [activeIndex, projects.length, goToCard]);
+    const tick = () => {
+      const diff = targetIndexRef.current - virtualIndexRef.current;
+
+      if (prefersReducedMotion || Math.abs(diff) < 0.0025) {
+        virtualIndexRef.current = targetIndexRef.current;
+        applyCylinderTransforms(virtualIndexRef.current);
+        rafRef.current = null;
+        return;
+      }
+
+      virtualIndexRef.current += diff * 0.14;
+      applyCylinderTransforms(virtualIndexRef.current);
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, [applyCylinderTransforms, prefersReducedMotion]);
+
+  // Navigate cleanly along the shortest circular path
+  const goToCard = useCallback(
+    (nextIdx: number, userTriggered = true) => {
+      const normalizedNext = mod(nextIdx, count);
+      const currentMod = mod(Math.round(targetIndexRef.current), count);
+      const delta = shortestDelta(normalizedNext, currentMod, count);
+
+      if (delta === 0 && normalizedNext === activeIndex) {
+        startSettleLoop();
+        return;
+      }
+
+      if (userTriggered) playTick();
+      targetIndexRef.current = Math.round(targetIndexRef.current) + delta;
+      setActiveIndex(normalizedNext);
+      startSettleLoop();
+    },
+    [activeIndex, count, playTick, startSettleLoop]
+  );
+
+  const stepBy = useCallback(
+    (step: number, userTriggered = true) => {
+      if (userTriggered) playTick();
+      targetIndexRef.current = Math.round(targetIndexRef.current) + step;
+      setActiveIndex(mod(targetIndexRef.current, count));
+      startSettleLoop();
+    },
+    [count, playTick, startSettleLoop]
+  );
+
+  const handlePrev = useCallback(() => stepBy(-1, true), [stepBy]);
+  const handleNext = useCallback(() => stepBy(1, true), [stepBy]);
 
   const openProjectModal = useCallback(
     (project: PracticeShowcase) => {
@@ -130,20 +211,81 @@ export function PracticeSection() {
     [playTick]
   );
 
-  const autoFlipActive =
-    isInView && !isPaused && !selectedProject && !prefersReducedMotion;
-
-  // Reliable Auto-Flip every 5s (silent & paused automatically on reduced motion)
+  // Initial layout & resize sync
   useEffect(() => {
-    if (!autoFlipActive) return;
+    applyCylinderTransforms(virtualIndexRef.current);
 
-    const timer = window.setTimeout(() => {
-      const nextIdx = activeIndex === projects.length - 1 ? 0 : activeIndex + 1;
-      goToCard(nextIdx, false);
-    }, AUTO_FLIP_MS);
+    const onResize = () => applyCylinderTransforms(virtualIndexRef.current);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [applyCylinderTransforms]);
 
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, autoFlipActive, goToCard, projects.length]);
+  // Passive scroll-linked 3D stage orbit + watermark parallax (NO scroll-hijacking, silent)
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
+    const resetDrift = () => {
+      if (orbitRef.current) orbitRef.current.style.transform = "";
+      if (watermarkRef.current) {
+        watermarkRef.current.style.transform = "translate3d(0px, -50%, 0px)";
+      }
+    };
+
+    if (prefersReducedMotion) {
+      resetDrift();
+      return;
+    }
+
+    let driftRaf = 0;
+
+    const updateScrollDrift = () => {
+      driftRaf = 0;
+      const rect = sectionEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const centerOffset = rect.top + rect.height * 0.5 - vh * 0.5;
+      const progress = Math.max(-1, Math.min(1, centerOffset / (vh * 0.85)));
+
+      if (orbitRef.current) {
+        const orbitDeg = progress * 4.2;
+        const liftY = progress * -8;
+        orbitRef.current.style.transform = `translate3d(0px, ${liftY.toFixed(1)}px, 0px) rotateY(${orbitDeg.toFixed(2)}deg)`;
+      }
+      if (watermarkRef.current) {
+        const shiftX = progress * -52;
+        watermarkRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, -50%, 0px)`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!isInViewRef.current || driftRaf) return;
+      driftRaf = window.requestAnimationFrame(updateScrollDrift);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) onScroll();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(sectionEl);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateScrollDrift();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      if (driftRaf) window.cancelAnimationFrame(driftRaf);
+    };
+  }, [prefersReducedMotion]);
 
   // Modal Escape key, body & Lenis scroll lock, and crisp GSAP entrance
   useEffect(() => {
@@ -159,10 +301,6 @@ export function PracticeSection() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
 
     let ctx: gsap.Context | undefined;
     if (!prefersReducedMotion && modalCardRef.current) {
@@ -188,33 +326,121 @@ export function PracticeSection() {
       window.removeEventListener("keydown", onKeyDown);
       ctx?.revert();
     };
-  }, [selectedProject, lockScroll, unlockScroll]);
+  }, [selectedProject, lockScroll, unlockScroll, prefersReducedMotion]);
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length !== 1) return;
-    touchStartXRef.current = e.touches[0].clientX;
-    touchStartYRef.current = e.touches[0].clientY;
-    didSwipeRef.current = false;
-  };
+  // Unified Pointer Drag & Touch Swipe (touch-action: pan-y preserves vertical scroll)
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
 
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (touchStartXRef.current === null || touchStartYRef.current === null) {
-      return;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
 
-    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
-    const dy = e.changedTouches[0].clientY - touchStartYRef.current;
+    pointerDownRef.current = true;
+    pointerIdRef.current = e.pointerId;
+    dragLockedRef.current = "none";
+    dragStartXRef.current = e.clientX;
+    dragStartYRef.current = e.clientY;
+    dragStartVirtualRef.current = virtualIndexRef.current;
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = performance.now();
+    velocityRef.current = 0;
+    didDragRef.current = false;
+  };
 
-    touchStartXRef.current = null;
-    touchStartYRef.current = null;
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current || pointerIdRef.current !== e.pointerId) return;
 
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      didSwipeRef.current = true;
-      if (dx < 0) {
-        handleNext();
-      } else {
-        handlePrev();
+    const dx = e.clientX - dragStartXRef.current;
+    const dy = e.clientY - dragStartYRef.current;
+
+    if (dragLockedRef.current === "none") {
+      if (Math.abs(dx) < DRAG_THRESHOLD_PX && Math.abs(dy) < DRAG_THRESHOLD_PX) {
+        return;
       }
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragLockedRef.current = "vertical";
+        pointerDownRef.current = false;
+        return;
+      }
+      dragLockedRef.current = "horizontal";
+      didDragRef.current = true;
+      setIsDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture is unsupported
+      }
+    }
+
+    if (dragLockedRef.current !== "horizontal") return;
+
+    const stageW = stageRef.current?.clientWidth || 720;
+    const dragStepPx = Math.max(220, Math.min(440, stageW * 0.45));
+
+    const now = performance.now();
+    const dt = Math.max(8, now - lastPointerTimeRef.current);
+    velocityRef.current = (e.clientX - lastPointerXRef.current) / dt; // px/ms
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = now;
+
+    const nextVirtual = dragStartVirtualRef.current - dx / dragStepPx;
+    virtualIndexRef.current = nextVirtual;
+    applyCylinderTransforms(nextVirtual);
+  };
+
+  const finishStageDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current && dragLockedRef.current !== "horizontal") return;
+
+    const wasHorizontal = dragLockedRef.current === "horizontal";
+    pointerDownRef.current = false;
+    dragLockedRef.current = "none";
+
+    if (pointerIdRef.current !== null) {
+      try {
+        if (e.currentTarget.hasPointerCapture(pointerIdRef.current)) {
+          e.currentTarget.releasePointerCapture(pointerIdRef.current);
+        }
+      } catch {
+        // Ignore
+      }
+      pointerIdRef.current = null;
+    }
+
+    if (!wasHorizontal) return;
+
+    setIsDragging(false);
+
+    // Apply subtle inertial throw when reduced motion is off
+    const inertiaShift = prefersReducedMotion
+      ? 0
+      : Math.max(-0.65, Math.min(0.65, -velocityRef.current * 0.28));
+    const snapped = Math.round(virtualIndexRef.current + inertiaShift);
+    const nextMod = mod(snapped, count);
+
+    targetIndexRef.current = snapped;
+    if (nextMod !== activeIndex) {
+      playTick();
+      setActiveIndex(nextMod);
+    }
+    startSettleLoop();
+
+    // Reset click-suppression guard on next frame
+    window.requestAnimationFrame(() => {
+      didDragRef.current = false;
+    });
+  };
+
+  const handleDeckKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (selectedProject) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      handlePrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      handleNext();
     }
   };
 
@@ -225,21 +451,6 @@ export function PracticeSection() {
       aria-labelledby="practice-heading"
       className="relative overflow-x-clip border-b border-[#1E293B] bg-[#0B0F19]"
     >
-      <style>{`
-        @keyframes practiceProgress {
-          from { transform: scaleX(0); }
-          to { transform: scaleX(1); }
-        }
-      `}</style>
-
-      {/* Subtle Giant Architectural Watermark Behind Deck */}
-      <div
-        aria-hidden="true"
-        className="font-display pointer-events-none absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-[clamp(10rem,20vw,22rem)] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-[#F3DEC4]/[0.02] select-none lg:block"
-      >
-        WORK IN MOTION
-      </div>
-
       <div className="mx-auto max-w-[1480px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12 lg:py-12">
         {/* Chapter Folio */}
         <div data-reveal-item>
@@ -300,8 +511,8 @@ export function PracticeSection() {
               Commercial stewardship, B2B pipeline engineering, freelance
               product delivery, and institutional knowledge governance.{" "}
               <span className="font-editorial text-[18px] italic text-[#8BB8FF]">
-                Hover to pause, swipe to flip, or open any dossier to inspect
-                deliverables.
+                Drag, swipe, or click any dossier to orbit the archive and
+                inspect deliverables.
               </span>
             </p>
             <div className="flex items-center gap-4 text-[10.5px] font-semibold tracking-[0.18em] text-[#8E887E] uppercase">
@@ -313,15 +524,8 @@ export function PracticeSection() {
           </div>
         </div>
 
-        {/* Interactive Deck Wrapper (Mouse-only hover pause so mobile taps never stick) */}
-        <div
-          onPointerEnter={(e) => {
-            if (e.pointerType === "mouse") setIsPaused(true);
-          }}
-          onPointerLeave={(e) => {
-            if (e.pointerType === "mouse") setIsPaused(false);
-          }}
-        >
+        {/* Interactive Cylindrical Carousel Wrapper (Keyboard Arrow Support) */}
+        <div onKeyDown={handleDeckKeyDown}>
           {/* Direct Index Selector Pills */}
           <div
             data-reveal-item
@@ -356,108 +560,79 @@ export function PracticeSection() {
             })}
           </div>
 
-          {/* Butter-Smooth 3D Calendar Flip-Deck Stage */}
+          {/* Curved 3D Cylindrical Carousel Stage (overflow-x: clip only, zero scroll hijack) */}
           <div
             data-reveal-item
             data-reveal-delay="2"
-            className="relative mt-5 sm:mt-6"
+            className="relative mt-5 overflow-x-clip py-2 sm:mt-6 sm:py-3"
           >
+            {/* Giant Low-Contrast Background Watermark Typography (Passive Scroll Parallax) */}
             <div
+              ref={watermarkRef}
               aria-hidden="true"
-              className="font-display pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center text-[clamp(5rem,17vw,15rem)] leading-none font-black tracking-[-0.03em] whitespace-nowrap text-[#F3DEC4]/[0.045] select-none"
+              className="font-display pointer-events-none absolute inset-x-0 top-1/2 z-0 text-center text-[clamp(4.8rem,18vw,16.5rem)] leading-none font-black tracking-[-0.03em] whitespace-nowrap text-[#EDE3D2]/[0.035] select-none"
+              style={{ transform: "translate3d(0px, -50%, 0px)" }}
             >
-              WORK <span className="text-[#3B82F6]/[0.12]">•</span> MOTION
+              PRACTICE <span className="text-[#3B82F6]/[0.07]">•</span> ARCHIVE
             </div>
 
+            {/* 3D Perspective Viewport + Unified Pointer Drag / Touch Swipe */}
             <div
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              style={{ perspective: "1600px" }}
-              className="relative mx-auto h-[555px] w-full max-w-[1100px] touch-pan-y sm:h-[420px] lg:h-[400px]"
+              ref={stageRef}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Practice project dossiers"
+              onPointerDown={handleStagePointerDown}
+              onPointerMove={handleStagePointerMove}
+              onPointerUp={finishStageDrag}
+              onPointerCancel={finishStageDrag}
+              style={{ perspective: "1350px" }}
+              className={`relative mx-auto h-[518px] w-full max-w-[1160px] touch-pan-y select-none sm:h-[378px] lg:h-[360px] ${
+                isDragging ? "cursor-grabbing" : "cursor-grab"
+              }`}
             >
-              {projects.map((project, idx) => {
-                const offset =
-                  (idx - activeIndex + projects.length) % projects.length;
-                const isFront = offset === 0;
-                const isLeaving = idx === leavingIndex;
+              {/* Passive Scroll-Linked 3D Orbit Layer */}
+              <div
+                ref={orbitRef}
+                className="relative h-full w-full"
+                style={{ transformStyle: "preserve-3d" }}
+              >
+                {projects.map((project, idx) => {
+                  const isFront = idx === activeIndex;
 
-                // Pure CSS 3D Calendar Leaf States — Zero Snap, Zero Flash
-                const deckStyle = isLeaving
-                  ? {
-                      zIndex: 50,
-                      transform:
-                        "translate3d(0, -18px, 0) rotateX(68deg) scale(0.98)",
-                      opacity: 0,
-                      pointerEvents: "none" as const,
-                    }
-                  : offset === 0
-                    ? {
-                        zIndex: 40,
-                        transform: "translate3d(0, 0px, 0) rotateX(0deg) scale(1)",
-                        opacity: 1,
-                        pointerEvents: "auto" as const,
-                      }
-                    : offset === 1
-                      ? {
-                          zIndex: 30,
-                          transform:
-                            "translate3d(0, 16px, 0) rotateX(0deg) scale(0.965)",
-                          opacity: 0.78,
-                          pointerEvents: "auto" as const,
+                  return (
+                    <article
+                      key={project.id}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
+                      data-carousel-card={project.index}
+                      onPointerMove={isFront ? handleSpotlightMove : undefined}
+                      onClick={() => {
+                        if (didDragRef.current) {
+                          didDragRef.current = false;
+                          return;
                         }
-                      : offset === 2
-                        ? {
-                            zIndex: 20,
-                            transform:
-                              "translate3d(0, 30px, 0) rotateX(0deg) scale(0.93)",
-                            opacity: 0.5,
-                            pointerEvents: "auto" as const,
-                          }
-                        : {
-                            zIndex: 10,
-                            transform:
-                              "translate3d(0, 42px, 0) rotateX(0deg) scale(0.895)",
-                            opacity: 0.25,
-                            pointerEvents: "auto" as const,
-                          };
-
-                return (
-                  <article
-                    key={project.id}
-                    onPointerMove={isFront ? handleSpotlightMove : undefined}
-                    onClick={() => {
-                      if (didSwipeRef.current) {
-                        didSwipeRef.current = false;
-                        return;
-                      }
-                      if (isFront) {
-                        openProjectModal(project);
-                      } else {
-                        goToCard(idx);
-                      }
-                    }}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      width: "100%",
-                      zIndex: deckStyle.zIndex,
-                      transform: deckStyle.transform,
-                      opacity: deckStyle.opacity,
-                      pointerEvents: deckStyle.pointerEvents,
-                      transformOrigin: "top center",
-                      backfaceVisibility: "hidden",
-                      WebkitBackfaceVisibility: "hidden",
-                      transition:
-                        "transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease",
-                    }}
-                    className={`spotlight-surface group h-[510px] cursor-pointer overflow-hidden border bg-[#111827] sm:h-[370px] lg:h-[350px] ${
-                      isFront
-                        ? "border-[#1E293B] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.88)] hover:border-[#3B82F6]"
-                        : "border-[#26334a] hover:border-[#3B82F6]/45"
-                    }`}
-                  >
+                        if (isFront) {
+                          openProjectModal(project);
+                        } else {
+                          goToCard(idx);
+                        }
+                      }}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: "50%",
+                        transformOrigin: "center center",
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                      }}
+                      className={`spotlight-surface group !absolute h-[510px] w-full max-w-[760px] cursor-pointer overflow-hidden border bg-[#0E1525] transition-[border-color,box-shadow] duration-300 sm:h-[370px] lg:h-[350px] ${
+                        isFront
+                          ? "border-[#3B82F6]/55 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9),0_0_28px_-12px_rgba(59,130,246,0.38)] hover:border-[#3B82F6]"
+                          : "border-[#1E293B] bg-[#111A2E]/90 hover:border-[#3B82F6]/45"
+                      }`}
+                    >
                     <div className="flex h-full w-full flex-col">
                       {/* Top Editorial Calendar Spine Strip */}
                       <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19] px-4 py-2.5 sm:px-6">
@@ -532,7 +707,7 @@ export function PracticeSection() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                goToCard(idx);
+                                goToCard(idx, false);
                                 openProjectModal(project);
                               }}
                               className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-[#3B82F6]/60 bg-[#3B82F6]/15 px-4 py-2 text-[10.5px] font-bold tracking-[0.16em] whitespace-nowrap text-[#EDE3D2] uppercase transition-all duration-200 hover:border-[#60A5FA] hover:bg-[#3B82F6] hover:text-white sm:w-auto"
@@ -544,30 +719,25 @@ export function PracticeSection() {
                         </div>
                       </div>
                     </div>
-                  </article>
-                );
-              })}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Single-Row Deck Transport Bar + 2px Auto-Flip Progress Bar */}
+          {/* Single-Row Deck Transport Bar + 2px Active Position Rail */}
           <div
             data-reveal-item
             data-reveal-delay="3"
-            className="relative z-50 mx-auto mt-4 max-w-[1100px] overflow-hidden border border-[#1E293B] bg-[#111827]/95 sm:mt-6"
+            className="relative z-50 mx-auto mt-4 max-w-[1100px] overflow-hidden border border-[#1E293B] bg-[#111827]/95 sm:mt-5"
           >
-            {/* 2px Live Auto-Flip Indicator */}
+            {/* 2px Static Electric Cobalt Index Progress Rail */}
             <div aria-hidden="true" className="h-[2px] w-full bg-[#1E293B]/60">
-              {isInView && !selectedProject && !prefersReducedMotion && (
-                <div
-                  key={activeIndex}
-                  className="h-full w-full origin-left bg-[#3B82F6]"
-                  style={{
-                    animation: `practiceProgress ${AUTO_FLIP_MS}ms linear forwards`,
-                    animationPlayState: isPaused ? "paused" : "running",
-                  }}
-                />
-              )}
+              <div
+                className="h-full bg-[#3B82F6] transition-[width] duration-300 ease-out"
+                style={{ width: `${((activeIndex + 1) / count) * 100}%` }}
+              />
             </div>
 
             <div className="flex flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:px-7 sm:py-4">
