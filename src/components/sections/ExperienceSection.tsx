@@ -11,7 +11,7 @@ import { gsap } from "@/lib/gsap";
 
 export function ExperienceSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const detailPanelRef = useRef<HTMLDivElement | null>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const { playTick } = useSound();
 
@@ -23,9 +23,13 @@ export function ExperienceSection() {
 
   // Smooth transition on active role tab switch (never locks at opacity 0)
   useEffect(() => {
-    const panelEl = detailPanelRef.current;
+    const panelEl = panelRefs.current[activeIndex];
     if (!panelEl) return;
 
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -40,7 +44,7 @@ export function ExperienceSection() {
           clearProps: "opacity,transform",
         }
       );
-    }, detailPanelRef);
+    }, panelEl);
 
     return () => ctx.revert();
   }, [activeIndex]);
@@ -165,81 +169,99 @@ export function ExperienceSection() {
 
           {/* 12-Column Interactive Split: Active Role Dossier (7 cols) + Role Tabs (5 cols) */}
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
-            {/* LEFT: Active Role Detail Panel */}
-            <div className="flex flex-col justify-between p-4 sm:p-6 lg:col-span-7 lg:min-h-[380px] lg:border-r lg:border-[#1E293B] lg:p-7">
-              <div ref={detailPanelRef} key={activeRole.id}>
-                {/* Eyebrow + Badge + Period */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="folio-label text-[#60A5FA]">
-                    {activeRole.index} / Professional Experience
-                  </span>
-                  <span className="border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#60A5FA] uppercase">
-                    {activeRole.badge}
-                  </span>
-                </div>
-
-                {/* Company / Chapter Display Title */}
-                <h3 className="font-display mt-3 text-[clamp(2.15rem,4.4vw,3.4rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
-                  {activeRole.company}
-                </h3>
-
-                {/* Italic Role Subtitle + Dates + Location */}
-                <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <span className="font-editorial text-[clamp(1.35rem,2.1vw,1.8rem)] leading-tight italic text-[#93B4E8]">
-                    {activeRole.role}
-                  </span>
-                  <span className="folio-label text-[#94A3B8]">
-                    {activeRole.period}
-                  </span>
-                  {activeRole.location && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
-                      <MapPin
-                        className="h-3 w-3 text-[#3B82F6]"
-                        aria-hidden="true"
-                      />
-                      <span>{activeRole.location}</span>
-                    </span>
-                  )}
-                </div>
-
-                {/* Executive Role Summary */}
-                <p className="mt-3 max-w-[58ch] text-[14px] leading-[1.62] text-[#94A3B8]">
-                  {activeRole.summary}
-                </p>
-
-                {/* Numbered Selected Contributions */}
-                <div className="mt-4 border-t border-[#1E293B] pt-4">
-                  <span className="folio-label text-[#64748B]">
-                    Selected Contributions &amp; Impact
-                  </span>
-
-                  <ol className="mt-2.5 divide-y divide-[#1E293B]/80 border-b border-[#1E293B]/80">
-                    {activeRole.highlights.map((highlight) => (
-                      <li
-                        key={highlight.index}
-                        className="flex items-start gap-3 py-2 text-[13.5px] leading-[1.55] text-[#CBD5E1]"
-                      >
-                        <span className="font-display mt-0.5 shrink-0 text-base leading-none font-black text-[#3B82F6]">
-                          {highlight.index}
+            {/* LEFT: Active Role Detail Panel (Uniform-Height CSS Grid Lock) */}
+            <div className="grid p-4 sm:p-6 lg:col-span-7 lg:border-r lg:border-[#1E293B] lg:p-7">
+              {roles.map((role, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <div
+                    key={role.id}
+                    ref={(el) => {
+                      panelRefs.current[idx] = el;
+                    }}
+                    aria-hidden={!isActive}
+                    className={`col-start-1 row-start-1 flex flex-col justify-between ${
+                      isActive
+                        ? "pointer-events-auto relative z-10 opacity-100"
+                        : "pointer-events-none invisible select-none"
+                    }`}
+                  >
+                    <div>
+                      {/* Eyebrow + Badge + Period */}
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="folio-label text-[#60A5FA]">
+                          {role.index} / Professional Experience
                         </span>
-                        <span>{highlight.text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                        <span className="border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#60A5FA] uppercase">
+                          {role.badge}
+                        </span>
+                      </div>
 
-                {/* Deliverables / Focus Tags */}
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {activeRole.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="border border-[#1E293B] bg-[#0B0F19] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                      {/* Company / Chapter Display Title */}
+                      <h3 className="font-display mt-3 text-[clamp(2.15rem,4.4vw,3.4rem)] leading-[0.92] font-black tracking-[-0.015em] text-[#F3DEC4]">
+                        {role.company}
+                      </h3>
+
+                      {/* Italic Role Subtitle + Dates + Location */}
+                      <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span className="font-editorial text-[clamp(1.35rem,2.1vw,1.8rem)] leading-tight italic text-[#93B4E8]">
+                          {role.role}
+                        </span>
+                        <span className="folio-label text-[#94A3B8]">
+                          {role.period}
+                        </span>
+                        {role.location && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
+                            <MapPin
+                              className="h-3 w-3 text-[#3B82F6]"
+                              aria-hidden="true"
+                            />
+                            <span>{role.location}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Executive Role Summary */}
+                      <p className="mt-3 max-w-[58ch] text-[14px] leading-[1.62] text-[#94A3B8]">
+                        {role.summary}
+                      </p>
+
+                      {/* Numbered Selected Contributions */}
+                      <div className="mt-4 border-t border-[#1E293B] pt-4">
+                        <span className="folio-label text-[#64748B]">
+                          Selected Contributions &amp; Impact
+                        </span>
+
+                        <ol className="mt-2.5 divide-y divide-[#1E293B]/80 border-b border-[#1E293B]/80">
+                          {role.highlights.map((highlight) => (
+                            <li
+                              key={highlight.index}
+                              className="flex items-start gap-3 py-2 text-[13.5px] leading-[1.55] text-[#CBD5E1]"
+                            >
+                              <span className="font-display mt-0.5 shrink-0 text-base leading-none font-black text-[#3B82F6]">
+                                {highlight.index}
+                              </span>
+                              <span>{highlight.text}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+
+                    {/* Deliverables / Focus Tags */}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {role.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-[#1E293B] bg-[#0B0F19] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* RIGHT / MOBILE BOTTOM: Compact 3-Column Selector Strip on Mobile, Vertical Stack on Desktop */}
