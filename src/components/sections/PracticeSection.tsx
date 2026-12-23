@@ -102,22 +102,24 @@ export function PracticeSection() {
     (vIdx: number) => {
       const stageEl = stageRef.current;
       const stageW = stageEl ? stageEl.clientWidth : 1024;
-      const isMobile = stageW < 640;
-      const isTablet = stageW >= 640 && stageW < 1024;
+      const viewportW =
+        typeof window !== "undefined" ? window.innerWidth : stageW;
+      const isMobile = viewportW < 640;
+      const isTablet = viewportW >= 640 && viewportW < 1024;
 
       const cardW = isMobile
-        ? stageW
+        ? Math.min(280, Math.round(viewportW * 0.72))
         : isTablet
           ? Math.min(680, Math.round(stageW * 0.82))
           : Math.min(760, Math.round(stageW * 0.7));
 
       const spreadX = isMobile
-        ? cardW * 0.28
+        ? Math.round(cardW * 0.63)
         : isTablet
           ? cardW * 0.5
           : cardW * 0.58;
-      const maxAngle = isMobile ? 34 : isTablet ? 38 : 42;
-      const depthZ = isMobile ? 160 : isTablet ? 220 : 270;
+      const maxAngle = isMobile ? 38 : isTablet ? 38 : 42;
+      const depthZ = isMobile ? 105 : isTablet ? 220 : 270;
 
       for (let i = 0; i < count; i++) {
         const card = cardRefs.current[i];
@@ -129,13 +131,13 @@ export function PracticeSection() {
         const angleDeg = -d * maxAngle;
         const tx = Math.sin(d * (Math.PI / 2.25)) * spreadX;
         const tz = (Math.cos(Math.min(absD, 2) * (Math.PI / 2)) - 1) * depthZ;
-        const scale = Math.max(0.72, 1 - absD * (isMobile ? 0.12 : 0.13));
+        const scale = Math.max(0.72, 1 - absD * (isMobile ? 0.16 : 0.13));
         const opacity =
           absD >= 1.65
             ? isMobile
-              ? 0.08
+              ? 0.12
               : 0.16
-            : Math.max(0.22, 1 - absD * (isMobile ? 0.56 : 0.42));
+            : Math.max(0.24, 1 - absD * (isMobile ? 0.28 : 0.42));
         const zIndex = Math.round(40 - absD * 14);
 
         card.style.width = `${cardW}px`;
@@ -564,16 +566,20 @@ export function PracticeSection() {
           <div
             data-reveal-item
             data-reveal-delay="2"
-            className="relative mt-5 overflow-x-clip py-2 sm:mt-6 sm:py-3"
+            className="relative -mx-5 mt-5 overflow-x-clip py-2 sm:mx-0 sm:mt-6 sm:py-3"
           >
             {/* Giant Low-Contrast Background Watermark Typography (Passive Scroll Parallax) */}
             <div
               ref={watermarkRef}
               aria-hidden="true"
-              className="font-display pointer-events-none absolute inset-x-0 top-1/2 z-0 text-center text-[clamp(4.8rem,18vw,16.5rem)] leading-none font-black tracking-[-0.03em] whitespace-nowrap text-[#EDE3D2]/[0.035] select-none"
+              className="font-display pointer-events-none absolute inset-x-0 top-1/2 z-0 text-center text-[clamp(4.8rem,18vw,16.5rem)] leading-none font-black tracking-[-0.03em] whitespace-nowrap text-[#EDE3D2]/[0.065] select-none sm:text-[#EDE3D2]/[0.035]"
               style={{ transform: "translate3d(0px, -50%, 0px)" }}
             >
-              PRACTICE <span className="text-[#3B82F6]/[0.07]">•</span> ARCHIVE
+              PRACTICE{" "}
+              <span className="text-[#3B82F6]/[0.11] sm:text-[#3B82F6]/[0.07]">
+                •
+              </span>{" "}
+              ARCHIVE
             </div>
 
             {/* 3D Perspective Viewport + Unified Pointer Drag / Touch Swipe */}
@@ -586,7 +592,7 @@ export function PracticeSection() {
               onPointerMove={handleStagePointerMove}
               onPointerUp={finishStageDrag}
               onPointerCancel={finishStageDrag}
-              style={{ perspective: "1350px" }}
+              style={{ perspective: "1350px", WebkitPerspective: "1350px" }}
               className={`relative mx-auto h-[518px] w-full max-w-[1160px] touch-pan-y select-none sm:h-[378px] lg:h-[360px] ${
                 isDragging ? "cursor-grabbing" : "cursor-grab"
               }`}
@@ -595,7 +601,10 @@ export function PracticeSection() {
               <div
                 ref={orbitRef}
                 className="relative h-full w-full"
-                style={{ transformStyle: "preserve-3d" }}
+                style={{
+                  transformStyle: "preserve-3d",
+                  WebkitTransformStyle: "preserve-3d",
+                }}
               >
                 {projects.map((project, idx) => {
                   const isFront = idx === activeIndex;
@@ -627,7 +636,7 @@ export function PracticeSection() {
                         backfaceVisibility: "hidden",
                         WebkitBackfaceVisibility: "hidden",
                       }}
-                      className={`spotlight-surface group !absolute h-[510px] w-full max-w-[760px] cursor-pointer overflow-hidden border bg-[#0E1525] transition-[border-color,box-shadow] duration-300 sm:h-[370px] lg:h-[350px] ${
+                      className={`spotlight-surface group !absolute h-[510px] w-[72vw] max-w-[280px] cursor-pointer overflow-hidden border bg-[#0E1525] transition-[border-color,box-shadow] duration-300 sm:h-[370px] sm:w-full sm:max-w-[760px] lg:h-[350px] ${
                         isFront
                           ? "border-[#3B82F6]/55 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9),0_0_28px_-12px_rgba(59,130,246,0.38)] hover:border-[#3B82F6]"
                           : "border-[#1E293B] bg-[#111A2E]/90 hover:border-[#3B82F6]/45"
@@ -635,24 +644,24 @@ export function PracticeSection() {
                     >
                     <div className="flex h-full w-full flex-col">
                       {/* Top Editorial Calendar Spine Strip */}
-                      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19] px-4 py-2.5 sm:px-6">
-                        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                          <span className="shrink-0 font-mono text-xs font-bold tracking-[0.14em] text-[#3B82F6]">
+                      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B0F19] px-3 py-2 sm:px-6 sm:py-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
+                          <span className="shrink-0 font-mono text-[11px] font-bold tracking-[0.14em] text-[#3B82F6] sm:text-xs">
                             {project.index}
                           </span>
-                          <span className="block min-w-0 truncate text-[10px] font-semibold tracking-[0.14em] whitespace-nowrap text-[#B8B2A6] uppercase sm:text-[11px]">
+                          <span className="block min-w-0 truncate text-[9.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-[#B8B2A6] uppercase sm:text-[11px] sm:tracking-[0.14em]">
                             MAINUL <span className="mx-1 text-[#334155]">/</span>{" "}
                             {project.category}
                           </span>
                         </div>
-                        <span className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-[#8E887E]">
+                        <span className="shrink-0 font-mono text-[10px] font-semibold tracking-[0.12em] whitespace-nowrap text-[#8E887E] sm:text-[11px] sm:tracking-[0.14em]">
                           {project.index} — {totalCount}
                         </span>
                       </div>
 
-                      <div className="relative z-10 flex h-[calc(100%-39px)] flex-col sm:grid sm:grid-cols-12">
+                      <div className="relative z-10 flex h-[calc(100%-36px)] flex-col sm:grid sm:h-[calc(100%-39px)] sm:grid-cols-12">
                         {/* Visual preview frame (Compact banner on mobile, full column on sm+) */}
-                        <div className="relative flex h-[138px] shrink-0 flex-col justify-between overflow-hidden border-b border-[#1E293B] bg-[#0B0F19] p-2.5 sm:col-span-5 sm:h-auto sm:border-r sm:border-b-0 sm:p-4">
+                        <div className="relative flex h-[138px] shrink-0 flex-col justify-between overflow-hidden border-b border-[#1E293B] bg-[#0B0F19] p-2 sm:col-span-5 sm:h-auto sm:border-r sm:border-b-0 sm:p-4">
                           <div className="relative h-full w-full overflow-hidden border border-[#1E293B] bg-[#0B0F19] sm:aspect-[16/10] sm:h-auto">
                             <PracticeDiagram
                               variant={project.diagramKey}
@@ -673,22 +682,22 @@ export function PracticeSection() {
                         </div>
 
                         {/* Dossier summary */}
-                        <div className="flex flex-1 flex-col justify-between p-4 sm:col-span-7 sm:p-6">
-                          <div>
-                            <span className="inline-block border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.15em] text-[#8BB8FF] uppercase">
+                        <div className="flex min-h-0 flex-1 flex-col justify-between p-3 sm:col-span-7 sm:p-6">
+                          <div className="min-h-0">
+                            <span className="inline-block border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-2 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#8BB8FF] uppercase sm:px-2.5 sm:text-[10px] sm:tracking-[0.15em]">
                               {project.role}
                             </span>
-                            <h3 className="font-display mt-3 text-[clamp(1.65rem,3vw,2.6rem)] leading-[0.94] font-black tracking-[-0.01em] text-[#F3DEC4]">
+                            <h3 className="font-display mt-2 text-[clamp(1.38rem,3vw,2.6rem)] leading-[0.94] font-black tracking-[-0.01em] text-[#F3DEC4] sm:mt-3">
                               {project.title}
                             </h3>
-                            <p className="mt-2.5 line-clamp-3 text-[14px] leading-[1.6] text-[#B8B2A6] sm:line-clamp-none">
+                            <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-[1.52] text-[#B8B2A6] sm:mt-2.5 sm:line-clamp-none sm:text-[14px] sm:leading-[1.6]">
                               {project.impactHook}
                             </p>
-                            <div className="mt-3.5 flex flex-wrap gap-1.5">
+                            <div className="mt-2.5 flex flex-wrap gap-1 sm:mt-3.5 sm:gap-1.5">
                               {project.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="border border-[#1E293B] bg-[#0B0F19] px-2 py-1 text-[9.5px] font-semibold tracking-[0.12em] text-[#D6CFC2] uppercase"
+                                  className="border border-[#1E293B] bg-[#0B0F19] px-1.5 py-0.5 text-[8.5px] font-semibold tracking-[0.1em] text-[#D6CFC2] uppercase sm:px-2 sm:py-1 sm:text-[9.5px] sm:tracking-[0.12em]"
                                 >
                                   {tag}
                                 </span>
@@ -696,7 +705,7 @@ export function PracticeSection() {
                             </div>
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#1E293B] pt-3.5">
+                          <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-[#1E293B] pt-2.5 sm:mt-4 sm:pt-3.5">
                             <span className="font-editorial hidden text-[15px] italic text-[#B8B2A6] lg:inline">
                               {isFront
                                 ? "Open the full dossier"
@@ -710,7 +719,7 @@ export function PracticeSection() {
                                 goToCard(idx, false);
                                 openProjectModal(project);
                               }}
-                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-[#3B82F6]/60 bg-[#3B82F6]/15 px-4 py-2 text-[10.5px] font-bold tracking-[0.16em] whitespace-nowrap text-[#EDE3D2] uppercase transition-all duration-200 hover:border-[#60A5FA] hover:bg-[#3B82F6] hover:text-white sm:w-auto"
+                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-[#3B82F6]/60 bg-[#3B82F6]/15 px-3 py-2 text-[10px] font-bold tracking-[0.15em] whitespace-nowrap text-[#EDE3D2] uppercase transition-all duration-200 hover:border-[#60A5FA] hover:bg-[#3B82F6] hover:text-white sm:w-auto sm:px-4 sm:text-[10.5px] sm:tracking-[0.16em]"
                             >
                               <span>Inspect Dossier</span>
                               <ArrowUpRight className="h-3.5 w-3.5" />
